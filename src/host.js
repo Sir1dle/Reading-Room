@@ -11,13 +11,38 @@ const REPLY_TOKENS = 8000;
 export const inApp = () => Boolean(context());
 export const isChatOpen = () => Boolean(context()?.chatId);
 
+// The app's own persona code, once a persona was picked here. Its list on the page only holds the personas of the page that is open there.
+let personaCode = null;
+
+export const getPersonaId = () => personaCode?.user_avatar
+    || document.querySelector('#user_avatar_block .avatar-container.selected')?.getAttribute('data-avatar-id') || '';
+
 export function getPersona() {
+    const picked = personaCode && getPersonas().find(({ key }) => key === personaCode.user_avatar);
     const sent = document.querySelectorAll('#chat .mes[is_user="true"] .avatar img');
     const avatar = document.querySelector('#user_avatar_block .avatar-container.selected img') ?? sent[sent.length - 1];
     return {
         name: context()?.name1 || 'You',
-        avatar: avatar?.src ?? '',
+        avatar: picked?.avatar || (avatar?.src ?? ''),
     };
+}
+
+export function getPersonas() {
+    const ctx = context();
+    if (!ctx) return ['You', 'Rin', 'Sable'].map(name => ({ key: name, name, avatar: '', description: '' }));
+    const { personas, persona_descriptions: about } = ctx.powerUserSettings ?? {};
+    return Object.entries(personas ?? {}).filter(([, name]) => name).map(([key, name]) => ({
+        key, name,
+        avatar: ctx.getThumbnailUrl?.('persona', key) ?? `/thumbnail?type=persona&file=${encodeURIComponent(key)}`,
+        description: String(about?.[key]?.description ?? '').slice(0, 4000),
+    }));
+}
+
+export async function setPersona(key) {
+    if (!inApp()) return;
+    personaCode ??= await import('/scripts/personas.js');
+    await personaCode.setUserAvatar(key, { toastPersonaNameChange: false });
+    if (personaCode.user_avatar !== key) throw new Error('Your persona could not be changed.');
 }
 
 // The app shows small copies of its pictures. This turns the address of one into that of the original.

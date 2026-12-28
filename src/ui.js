@@ -1,7 +1,7 @@
 import { button, dialog, el, icon, portrait } from './dom.js';
 import { openRoll, playRoll, rollBadge } from './dice.js';
 import { askKick, copyCode, openInvite, requestRows } from './door.js';
-import { fullPicture, getCards, getPersona, getPersonaDescription, inApp } from './host.js';
+import { fullPicture, getCards, getPersona, getPersonaDescription, getPersonas, inApp, setPersona } from './host.js';
 import { isOn } from './ideas.js';
 import { createOptions } from './options.js';
 import { createRoom, enterRoom, MAX_SAY, MAX_SEATS } from './room.js';
@@ -9,7 +9,7 @@ import { askFear, fearBadge } from './story/phobia-ui.js';
 import { openSampleStory } from './story/sample-chat.js';
 import { openChatStory, openRemoteStory, prepareChat } from './story/start.js';
 
-const CARDS_PER_PAGE = 20;
+const ITEMS_PER_PAGE = 20;
 const STATUS = {
     idle: ['fa-clock', 'Idle'],
     ready: ['fa-circle-check', 'Ready'],
@@ -22,7 +22,7 @@ function panel(className, iconName, title, subtitle, ...children) {
 }
 
 // "rolls" is empty while the stat roll is off, and "onFear" while phobias are.
-function seat(player, { youId, onKick, rolls, onFear }) {
+function seat(player, { youId, onKick, rolls, onFear, onPersona }) {
     const status = player.away ? 'away' : player.status;
     const [statusIcon, statusText] = STATUS[status];
     const node = el('article', `rr-seat rr-${status}`,
@@ -34,6 +34,7 @@ function seat(player, { youId, onKick, rolls, onFear }) {
             ...(rolls ? [rollBadge(player, { isYou: player.id === youId, ...rolls })] : []),
             ...(onFear ? [fearBadge(player, { isYou: player.id === youId, onAsk: () => onFear(player) })] : [])),
     );
+    if (player.id === youId) node.append(button('rr-persona', 'fa-user-pen', 'Persona', onPersona));
     if (player.host) {
         const crown = icon('fa-crown');
         crown.classList.add('rr-crown');
@@ -53,18 +54,14 @@ function createRoot(label) {
     return root;
 }
 
-function openCardPicker(root, onPick) {
+// "extra" goes above the search box.
+function openPicker(root, { title, about, items, what, extra = [] }, onPick) {
     const picker = el('dialog', 'rr-picker');
     const search = el('input');
     search.type = 'search';
-    search.placeholder = 'Search your cards';
-    search.setAttribute('aria-label', 'Search your cards');
-    const blurb = el('input');
-    blurb.maxLength = 140;
-    blurb.placeholder = 'Optional blurb for the room';
-    blurb.setAttribute('aria-label', 'Optional blurb for the room');
+    search.placeholder = `Search your ${what}`;
+    search.setAttribute('aria-label', `Search your ${what}`);
     const list = el('div', 'rr-cards');
-    const cards = getCards();
     let page = 0;
     const turn = step => {
         page += step;
@@ -79,22 +76,22 @@ function openCardPicker(root, onPick) {
 
     const draw = () => {
         const query = search.value.trim().toLowerCase();
-        const matches = cards.filter(card => card.name.toLowerCase().includes(query));
-        const total = Math.ceil(matches.length / CARDS_PER_PAGE);
+        const matches = items.filter(item => item.name.toLowerCase().includes(query));
+        const total = Math.ceil(matches.length / ITEMS_PER_PAGE);
         pages.hidden = total < 2;
         back.disabled = page === 0;
         next.disabled = page >= total - 1;
-        count.textContent = `Page ${page + 1} of ${total} (${matches.length} cards)`;
-        list.replaceChildren(...matches.slice(page * CARDS_PER_PAGE, (page + 1) * CARDS_PER_PAGE).map(card => {
-            const item = el('button', 'rr-card', portrait('rr-card-art', card.name, card.avatar), el('span', '', card.name));
-            item.type = 'button';
-            item.addEventListener('click', () => {
-                onPick({ ...card, blurb: blurb.value.trim() });
+        count.textContent = `Page ${page + 1} of ${total} (${matches.length} ${what})`;
+        list.replaceChildren(...matches.slice(page * ITEMS_PER_PAGE, (page + 1) * ITEMS_PER_PAGE).map(item => {
+            const node = el('button', 'rr-card', portrait('rr-card-art', item.name, item.avatar), el('span', '', item.name));
+            node.type = 'button';
+            node.addEventListener('click', () => {
+                onPick(item);
                 picker.close();
             });
-            return item;
+            return node;
         }));
-        if (!matches.length) list.append(el('p', '', 'No cards found.'));
+        if (!matches.length) list.append(el('p', '', `No ${what} found.`));
     };
 
     search.addEventListener('input', () => {
@@ -103,13 +100,25 @@ function openCardPicker(root, onPick) {
     });
     picker.addEventListener('close', () => picker.remove());
     picker.append(
-        el('div', 'rr-picker-top', el('h2', '', 'Choose a character card'), button('rr-icon', 'fa-xmark', 'Close', () => picker.close())),
-        el('p', '', 'Only you can see this list. The room sees the picture, name and blurb of the card you pick.'),
-        blurb, search, list, pages,
+        el('div', 'rr-picker-top', el('h2', '', title), button('rr-icon', 'fa-xmark', 'Close', () => picker.close())),
+        el('p', '', about),
+        ...extra, search, list, pages,
     );
     root.append(picker);
     draw();
     picker.showModal();
+}
+
+function openCardPicker(root, onPick) {
+    const blurb = el('input');
+    blurb.maxLength = 140;
+    blurb.placeholder = 'Optional blurb for the room';
+    blurb.setAttribute('aria-label', 'Optional blurb for the room');
+    openPicker(root, {
+        title: 'Choose a character card',
+        about: 'Only you can see this list. The room sees the picture, name and blurb of the card you pick.',
+        items: getCards(), what: 'cards', extra: [blurb],
+    }, card => onPick({ ...card, blurb: blurb.value.trim() }));
 }
 
 function openStartChoice(root, onPick) {
@@ -266,6 +275,7 @@ function showRoom(room) {
     });
 
     let forget = () => {};
+    let personaKey = '';
     // Takes this screen away but keeps the room, because the roleplay goes on with it.
     const moveOn = () => {
         forget();
@@ -281,6 +291,8 @@ function showRoom(room) {
         notify('Opening the chat...');
         try {
             await prepareChat(room.state.card.key, { fresh });
+            // Opening a chat can bring back the persona that is locked to it, or the default one.
+            if (personaKey) await setPersona(personaKey);
             if (closing.signal.aborted) return;
             moveOn();
             openChatStory(room);
@@ -308,6 +320,23 @@ function showRoom(room) {
         room.setCard(card);
         options.refresh();
         notify(room.state.players.length > 1 ? 'Card changed, so everyone needs to ready up again.' : '');
+    });
+    const onPersona = () => openPicker(root, {
+        title: 'Choose your persona',
+        about: 'Only you can see this list. This also changes your persona in the app. The host gets its description, the others only see the name and picture.',
+        items: getPersonas(), what: 'personas',
+    }, async persona => {
+        if (room.isTaken(persona.name)) return notify('Someone in this room already has that name.');
+        notify('Changing your persona...');
+        try {
+            await setPersona(persona.key);
+            personaKey = persona.key;
+            if (closing.signal.aborted) return;
+            await room.setPersona(persona);
+            notify('');
+        } catch (error) {
+            notify(error.message || 'Your persona could not be changed.');
+        }
     });
     // Redraws a part only when it changed, so pictures do not flicker and buttons keep their focus.
     const drawn = new Map();
@@ -357,7 +386,7 @@ function showRoom(room) {
         if (unrolled && rolling && you?.roll) playRoll(root, you);
         unrolled = rolling && Boolean(you) && !you.roll;
         draw(seats, [state.players, state.youId, rolling, fearing], () => [
-            ...state.players.map(player => seat(player, { youId: state.youId, onKick: isHost ? player => askKick(root, room, player) : null, rolls: rolling ? rolls : null, onFear: fearing ? onFear : null })),
+            ...state.players.map(player => seat(player, { youId: state.youId, onKick: isHost ? player => askKick(root, room, player) : null, rolls: rolling ? rolls : null, onFear: fearing ? onFear : null, onPersona })),
             ...Array.from({ length: MAX_SEATS - state.players.length }, () => {
                 const open = button('rr-seat rr-open', isHost ? 'fa-plus' : 'fa-chair', isHost ? 'Invite a friend' : 'Open seat', invite);
                 open.disabled = !isHost;

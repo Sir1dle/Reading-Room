@@ -216,6 +216,8 @@
 #reading_room .rr-ready { border-color: #58b878; box-shadow: 0 0 22px rgba(88, 184, 120, 0.35); }
 #reading_room .rr-ready .rr-status { border-color: #347e4c; color: var(--rr-green); background: #14291b; }
 #reading_room .rr-away .rr-portrait { filter: grayscale(0.8) brightness(0.6); }
+#reading_room .rr-seat .rr-persona { position: absolute; z-index: 3; top: 0.6rem; right: 0.6rem; max-width: calc(100% - 3rem); min-height: 36px; padding: 0.2rem 0.6rem; border: 1px solid var(--rr-line); border-radius: 6px; background: rgba(16, 9, 7, 0.85); font-size: 0.85rem; line-height: 1.2; }
+#reading_room .rr-seat .rr-persona:hover { border-color: var(--rr-gold); background: #2b261c; }
 #reading_room .rr-seat .rr-kick { position: absolute; z-index: 3; top: 0.6rem; right: 0.6rem; background: rgba(16, 9, 7, 0.85); }
 #reading_room .rr-open:disabled { opacity: 0.75; cursor: default; }
 

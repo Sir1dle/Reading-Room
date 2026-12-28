@@ -76,6 +76,7 @@ export function createRoom(persona) {
     let server = null;
     let closed = false;
     let cardTurn = 0;
+    let faceTurn = 0;
 
     const player = id => state.players.find(item => item.id === id);
     const seated = () => state.players.filter(item => !item.host).map(item => links.get(item.id)).filter(Boolean);
@@ -119,6 +120,26 @@ export function createRoom(persona) {
         seated().forEach(link => link.send({ type: 'face', id, avatar }));
     }
 
+    async function showHost() {
+        const turn = ++faceTurn;
+        const avatar = await packPicture(fullPicture(player(HOST_ID).avatar));
+        if (!closed && turn === faceTurn) setFace(HOST_ID, avatar);
+    }
+
+    // Stats, rolls and phobias go by name, so nobody changes theirs once the story runs.
+    function setPersona(who, { name, avatar, description }) {
+        if (!who || state.started) return;
+        if (name !== who.name) {
+            note(`${who.name} is now ${name}.`);
+            delete who.fear;
+            who.answered = false;
+        }
+        Object.assign(who, { name, avatar, description });
+        update();
+        if (!who.host) setFace(who.id, avatar);
+        else if (server) showHost();
+    }
+
     function note(text) {
         state.chat.push({ playerId: '', name: '', text });
         state.chat.splice(0, state.chat.length - MAX_CHAT);
@@ -158,12 +179,18 @@ export function createRoom(persona) {
     }
 
     // Stats are kept by name, so two players can never share one, or have that of the card.
-    function freeName(wanted) {
-        const taken = new Set([...state.players, ...state.requests, ...(state.card ? [state.card] : [])].map(item => item.name.toLowerCase()));
+    function freeName(wanted, self = null) {
+        const taken = new Set([...state.players, ...state.requests, ...(state.card ? [state.card] : [])].filter(item => item !== self).map(item => item.name.toLowerCase()));
         let name = wanted;
         for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${wanted} (${n})`;
         return name;
     }
+
+    const readPersona = (message, self) => ({
+        name: freeName(cleanWords(message.name, 60) || 'Player', self),
+        avatar: cleanPicture(message.avatar),
+        description: cleanWords(message.description, 6000),
+    });
 
     function hear(link, message) {
         if (!links.has(link.id) || !message) return;
@@ -172,6 +199,7 @@ export function createRoom(persona) {
             if (message.type === 'ready') toggle(who);
             else if (message.type === 'roll') roll(who);
             else if (message.type === 'fear') setFear(who, message.fear);
+            else if (message.type === 'persona') setPersona(who, readPersona(message, who));
             else if (message.type === 'say') addChat(who, message.text);
             else if (message.type === 'story' && state.started) line.hear(who, message.value);
             return;
@@ -179,12 +207,7 @@ export function createRoom(persona) {
         if (message.type !== 'knock' || state.requests.some(item => item.id === link.id)) return;
         if (state.locked) return sendAway(link.id, 'The host has locked this room.');
         if (state.players.length >= MAX_SEATS) return sendAway(link.id, 'This room is full.');
-        state.requests.push({
-            id: link.id,
-            name: freeName(cleanWords(message.name, 60) || 'Player'),
-            avatar: cleanPicture(message.avatar),
-            description: cleanWords(message.description, 6000),
-        });
+        state.requests.push({ id: link.id, ...readPersona(message) });
         emit();
     }
 
@@ -216,8 +239,7 @@ export function createRoom(persona) {
                 });
                 if (closed) return opened.close();
                 server = opened;
-                const avatar = await packPicture(fullPicture(persona.avatar));
-                if (!closed) setFace(HOST_ID, avatar);
+                await showHost();
             } catch (error) {
                 state.door = 'closed';
                 emit();
@@ -258,6 +280,9 @@ export function createRoom(persona) {
         toggleReady: () => toggle(player(HOST_ID)),
         roll: () => roll(player(HOST_ID)),
         setFear: fear => setFear(player(HOST_ID), fear),
+        // The app itself uses the host's name, so it cannot get a number behind it like that of a friend.
+        isTaken: name => freeName(name, player(HOST_ID)) !== name,
+        setPersona: next => setPersona(player(HOST_ID), next),
         // Tells friends which ideas are on now.
         tellIdeas: update,
         readyCheck() {
@@ -327,6 +352,10 @@ export async function enterRoom(code, persona, { signal, onFound = () => {} }) {
         toggleReady: () => link.send({ type: 'ready' }),
         roll: () => link.send({ type: 'roll' }),
         setFear: fear => link.send({ type: 'fear', fear }),
+        isTaken: () => false,
+        async setPersona({ name, avatar, description }) {
+            link.send({ type: 'persona', name, avatar: await packPicture(fullPicture(avatar)), description });
+        },
         say: text => link.send({ type: 'say', text }),
         onStory: line.listen,
         sendStory: value => link.send({ type: 'story', value }),

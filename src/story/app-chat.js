@@ -1,7 +1,7 @@
 // The open SillyTavern chat, as the roleplay screen sees it. Replies come from the app itself, so the preset, regex and lorebooks all apply.
 import { useBooks } from '../lorebooks.js';
 import { storePicture } from '../painter.js';
-import { askAI, getCards, getCardText, getOpenCard, getOwnAPI, getPersona, getStory, readCard } from '../host.js';
+import { askAI, getCards, getCardText, getOpenCard, getOwnAPI, getPersona, getPersonaId, getStory, readCard } from '../host.js';
 import { getSettings } from '../settings.js';
 
 const context = () => globalThis.SillyTavern.getContext();
@@ -55,7 +55,7 @@ async function applyRegex(text) {
 }
 
 function hostPicture() {
-    const id = document.querySelector('#user_avatar_block .avatar-container.selected')?.getAttribute('data-avatar-id');
+    const id = getPersonaId();
     const { powerUserSettings, getThumbnailUrl } = context();
     return id && powerUserSettings?.personas?.[id] ? getThumbnailUrl?.('persona', id) : '';
 }
