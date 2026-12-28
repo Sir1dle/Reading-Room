@@ -1,0 +1,65 @@
+// The stat roll on the waiting room screen: the button, the dice, and what everyone got.
+import { button, dialog, el } from './dom.js';
+import { STATS, tierForce, TIERS } from './tiers.js';
+
+const SPINS = 16;
+const SPIN_MS = 60;
+const SLOWER_MS = 11;
+
+const kind = tier => `rr-tier-${tier.replace(/[+-]/, '').toLowerCase()}`;
+const percent = roll => id => Math.round((tierForce(roll, id) - 1) * 100);
+
+function statRows(roll) {
+    const change = percent(roll);
+    return el('ul', 'rr-roll-stats', ...STATS.map(({ id, name, about }) => {
+        const amount = change(id);
+        return el('li', '',
+            el('strong', '', name),
+            el('b', kind(roll.stats[id]), roll.stats[id]),
+            el('small', '', `${amount > 0 ? '+' : ''}${amount}% ${about}`));
+    }));
+}
+
+export function openRoll(root, player) {
+    dialog(root, `${player.name}'s stats`, el('div', `rr-roll ${kind(player.roll.tier)}`,
+        el('div', 'rr-die', el('span', '', player.roll.tier)), statRows(player.roll)));
+}
+
+// The result is already decided when the dice start, so closing the window early changes nothing.
+export function playRoll(root, player) {
+    const { roll } = player;
+    const face = el('span', '', '?');
+    const die = el('div', 'rr-die', face);
+    const result = el('div', 'rr-roll-result');
+    result.setAttribute('role', 'status');
+    const stage = el('div', 'rr-roll', die, result);
+    const box = dialog(root, 'Rolling your stats', stage);
+    let timer = 0;
+
+    const land = () => {
+        face.textContent = roll.tier;
+        die.classList.remove('rr-rolling');
+        stage.classList.add('rr-landed', kind(roll.tier));
+        box.querySelector('h2').textContent = `${roll.tier} tier`;
+        result.append(statRows(roll), button('rr-button rr-primary', 'fa-check', 'Continue', () => box.close()));
+    };
+    const spin = left => {
+        if (!left) return land();
+        face.textContent = TIERS[Math.floor(Math.random() * TIERS.length)];
+        timer = setTimeout(() => spin(left - 1), SPIN_MS + (SPINS - left) * SLOWER_MS);
+    };
+    box.addEventListener('close', () => clearTimeout(timer));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return land();
+    die.classList.add('rr-rolling');
+    spin(SPINS);
+}
+
+// What a seat shows about the roll of its player.
+export function rollBadge(player, { isYou, onRoll, onShow }) {
+    if (player.roll) {
+        const badge = button(`rr-tier ${kind(player.roll.tier)}`, 'fa-dice-d20', `${player.roll.tier} tier`, () => onShow(player));
+        badge.title = `See ${player.name}'s stats`;
+        return badge;
+    }
+    return isYou ? button('rr-tier rr-tier-roll', 'fa-dice-d20', 'Roll your stats', onRoll) : el('span', 'rr-tier-wait', 'Has not rolled yet');
+}

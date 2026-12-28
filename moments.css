@@ -1,0 +1,35 @@
+#reading_combat { --rq-color: #ffff00; --rq-line: #fff; --rq-back: #000; --rq-round: 0; --rq-size: 24px; }
+#reading_classic { --rq-color: var(--rc-light); --rq-line: var(--rc-line); --rq-back: #110d12; --rq-round: var(--rc-radius); --rq-size: 1.05rem; }
+
+/* Under the chat and the covers, so leaving and talking still work. */
+:is(#reading_combat, #reading_classic) .rq-moment { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 1rem; overflow-y: auto; background: rgba(0, 0, 0, 0.72); outline: 0; animation: rq-slow 0.7s ease-out; }
+:is(#reading_combat, #reading_classic).rk-open .rq-moment { right: var(--rk-dock); }
+:is(#reading_combat, #reading_classic) .rq-box { display: grid; gap: 0.8rem; width: min(560px, 100%); padding: 1.2rem; border: 2px solid var(--rq-line); border-radius: var(--rq-round); background: var(--rq-back); font-size: var(--rq-size); text-align: center; }
+:is(#reading_combat, #reading_classic) .rq-box h2 { color: var(--rq-color); font-size: 1.35em; }
+:is(#reading_combat, #reading_classic) .rq-text { overflow-wrap: anywhere; line-height: 1.35; }
+:is(#reading_combat, #reading_classic) .rq-text:empty { display: none; }
+:is(#reading_combat, #reading_classic) .rq-status:empty { display: none; }
+:is(#reading_combat, #reading_classic) .rq-body { display: grid; gap: 0.5rem; }
+:is(#reading_combat, #reading_classic) .rq-body:empty { display: none; }
+:is(#reading_combat, #reading_classic) :is(.rq-option, .rq-mash) { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; padding: 0.4rem 0.9rem; border: 2px solid var(--rq-line); border-radius: var(--rq-round); color: inherit; background: transparent; font: inherit; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer; }
+:is(#reading_combat, #reading_classic) :is(.rq-option, .rq-mash):is(:hover, :focus-visible) { border-color: var(--rq-color); color: var(--rq-color); }
+:is(#reading_combat, #reading_classic) .rq-mash { min-height: 84px; font-size: 1.3em; touch-action: manipulation; user-select: none; }
+:is(#reading_combat, #reading_classic) .rq-mash:active { color: #000; background: var(--rq-color); }
+:is(#reading_combat, #reading_classic) .rq-hold { touch-action: none; -webkit-touch-callout: none; }
+:is(#reading_combat, #reading_classic) .rq-hold.rq-held { color: #000; background: var(--rq-color); }
+:is(#reading_combat, #reading_classic) .rq-meter.rq-way { background: none; }
+:is(#reading_combat, #reading_classic) .rq-eyes { padding: 0.7rem; border: 2px solid currentColor; border-radius: var(--rq-round); color: #7fe3a0; font-size: 1.15em; }
+:is(#reading_combat, #reading_classic) .rq-eyes[data-state='warn'] { color: #ffd84a; }
+:is(#reading_combat, #reading_classic) .rq-eyes[data-state='open'] { color: #fff; border-color: #ff4a4a; background: #b01c2c; }
+:is(#reading_combat, #reading_classic) .rq-form { display: flex; gap: 0.5rem; margin: 0; }
+:is(#reading_combat, #reading_classic) .rq-form input { flex: 1 1 0; width: 0; min-width: 0; min-height: 48px; padding: 0 0.7rem; border: 2px solid var(--rq-line); border-radius: var(--rq-round); color: inherit; background: transparent; font: inherit; }
+:is(#reading_combat, #reading_classic) .rq-clock { height: 6px; background: rgba(255, 255, 255, 0.2); }
+:is(#reading_combat, #reading_classic) .rq-time { display: block; height: 100%; background: var(--rq-color); transform-origin: left; animation: rq-time linear forwards; }
+:is(#reading_combat, #reading_classic) .rq-meter { height: 26px; border: 2px solid var(--rq-line); background: linear-gradient(90deg, transparent calc(50% - 1px), #fff calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+:is(#reading_combat, #reading_classic) .rq-meter-fill { display: block; height: 100%; background: var(--rq-color); opacity: 0.8; transform: scaleX(var(--rq-share, 0)); transform-origin: left; transition: transform 0.25s linear; }
+#reading_classic .rc-shell:has(~ .rq-moment) { filter: saturate(0.5); }
+:is(#reading_combat, #reading_classic) .rq-slowed { background: rgba(0, 0, 0, 0.6); backdrop-filter: grayscale(1); animation-duration: 2s; }
+
+@keyframes rq-time { to { transform: scaleX(0); } }
+@keyframes rq-slow { from { opacity: 0; } }
+:is(#reading_combat, #reading_classic).rc-calm .rq-moment { animation: none; }

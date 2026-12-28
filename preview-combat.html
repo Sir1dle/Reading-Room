@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Combat preview</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { display: grid; place-content: center; gap: 0.8rem; min-height: 100vh; margin: 0; color: #eee0c6; background: #120c0c; font: 18px Georgia, serif; }
+        body > button { min-height: 52px; padding: 0 1.5rem; border: 1px solid #80653f; border-radius: 6px; color: inherit; background: #1c1a15; font: inherit; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Choose a sample fight</h1>
+    <script type="module">
+        import { sampleFight as classicFight } from './src/combat/classic/samples.js';
+        import { MODES } from './src/combat/modes.js';
+        import { pickFight } from './src/combat/picker.js';
+        import { readTrial } from './src/combat/sample-levels.js';
+        import { sampleFight, SAMPLE_LIST } from './src/combat/samples.js';
+
+        const sourceFor = id => mode => (mode.id === 'classic' ? classicFight : sampleFight)(id);
+        for (const { id, label } of SAMPLE_LIST) {
+            const button = document.createElement('button');
+            button.textContent = label;
+            button.addEventListener('click', () => pickFight(sourceFor(id)));
+            document.body.append(button);
+        }
+        const query = new URLSearchParams(location.search);
+        readTrial(query);
+        const fight = query.get('fight');
+        const mode = MODES.find(({ id }) => id === query.get('mode'));
+        if (SAMPLE_LIST.some(({ id }) => id === fight)) {
+            if (mode) mode.open(sourceFor(fight)(mode));
+            else pickFight(sourceFor(fight));
+        }
+    </script>
+</body>
+</html>

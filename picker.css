@@ -1,0 +1,58 @@
+#reading_fight {
+    box-sizing: border-box;
+    width: min(860px, calc(100vw - 1.5rem));
+    max-width: none;
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    padding: 1.4rem;
+    border: 1px solid #80653f;
+    border-radius: 10px;
+    overflow: auto;
+    color: #eee0c6;
+    background: #171310;
+    font: 16px/1.4 Georgia, 'Times New Roman', serif;
+    text-align: left;
+    text-shadow: none;
+}
+
+#reading_fight::backdrop { background: rgba(6, 4, 4, 0.8); }
+#reading_fight *, #reading_fight *::before { box-sizing: border-box; }
+#reading_fight :is(h1, p) { margin: 0; font-family: inherit; }
+#reading_fight h1 { color: #d9b77e; font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+#reading_fight p { margin-top: 0.2rem; color: #b9a88b; }
+
+#reading_fight button { margin: 0; color: inherit; font: inherit; cursor: pointer; }
+#reading_fight button:focus-visible { outline: 2px solid #d9b77e; outline-offset: 3px; }
+#reading_fight .rf-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.1rem 0; }
+#reading_fight .rf-mode { display: flex; flex-direction: column; gap: 0.5rem; padding: 0 0 1rem; border: 1px solid #80653f; border-radius: 8px; overflow: hidden; background: #211b15; text-align: left; }
+#reading_fight .rf-mode:hover { border-color: #d9b77e; background: #2b231a; }
+#reading_fight .rf-mode > :not(.rf-art) { padding: 0 1rem; }
+#reading_fight .rf-mode strong { color: #d9b77e; font-size: 1.25rem; }
+#reading_fight .rf-art { display: block; width: 100%; margin-bottom: 0.3rem; }
+#reading_fight .rf-art svg { display: block; width: 100%; height: auto; aspect-ratio: 320 / 170; }
+#reading_fight .rf-suits { color: #cfc0a4; }
+#reading_fight .rf-suits b { color: #d9b77e; font-weight: 600; }
+#reading_fight .rf-cancel { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; margin-left: auto; padding: 0 1.2rem; border: 1px solid #80653f; border-radius: 6px; background: none; }
+#reading_fight .rf-cancel:hover { border-color: #d9b77e; }
+
+@media (max-width: 600px) {
+    #reading_fight { padding: 0.8rem 1rem; }
+    #reading_fight h1 { font-size: 1.25rem; }
+    #reading_fight .rf-mode { gap: 0.3rem; padding-bottom: 0.7rem; }
+    #reading_fight .rf-modes { margin: 0.8rem 0; }
+    #reading_fight .rf-modes { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+    #reading_fight .rf-art svg { height: 84px; aspect-ratio: auto; }
+}
+
+@media (max-height: 500px) {
+    #reading_fight { padding: 0.8rem 1rem; }
+    #reading_fight .rf-modes { margin: 0.7rem 0; }
+    #reading_fight .rf-mode { gap: 0.3rem; padding-block: 0.7rem; }
+    #reading_fight .rf-art { display: none; }
+}
+
+/* The song question before a boss fight */
+.rm-ask { display: flex; flex-direction: column; gap: 0.7rem; width: min(420px, 80vw); margin: 0; }
+.rm-ask > input { flex: none !important; width: 100%; }
+.rm-ask > p { min-height: 1.3em; }
+.rm-ask-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }

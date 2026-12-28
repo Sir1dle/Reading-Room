@@ -1,0 +1,35 @@
+#reading_combat { --rk-dock: clamp(240px, 26vw, 340px); --rk-line: #fff; --rk-back: #000; --rk-name: #ffff00; --rk-soft: #b0b0b0; --rk-round: 0; }
+#reading_classic { --rk-dock: clamp(240px, 26vw, 340px); --rk-line: var(--rc-line); --rk-back: #110d12; --rk-name: var(--rc-light); --rk-soft: var(--rc-muted); --rk-round: var(--rc-radius); }
+
+/* The fight makes room for the chat, so nothing is ever hidden behind it. */
+:is(#reading_combat, #reading_classic, #reading_room).rk-open { padding-right: var(--rk-dock); }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-chat { position: fixed; z-index: 6; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 0.5rem; width: var(--rk-dock); padding: calc(0.6rem + env(safe-area-inset-top)) calc(0.7rem + env(safe-area-inset-right)) calc(0.7rem + env(safe-area-inset-bottom)) 0.7rem; border-left: 2px solid var(--rk-line); background: var(--rk-back); }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-chat[hidden] { display: none; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-chat header { display: flex; align-items: center; justify-content: space-between; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-chat h2 { font-size: 1.25rem; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-list { flex: 1; min-height: 0; overflow-y: auto; line-height: 1.25; overflow-wrap: anywhere; scrollbar-width: thin; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-list:focus-visible { outline: 2px solid var(--rk-name); }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-list p { margin: 0 0 0.45rem; }
+:is(#reading_combat, #reading_classic, #reading_room) :is(.rk-list, .rk-toast) strong { color: var(--rk-name); }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-list .rk-empty { color: var(--rk-soft); }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-form { display: flex; gap: 0.4rem; margin: 0; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-form input { flex: 1 1 0; width: 0; min-width: 0; height: 44px; padding: 0 0.6rem; border: 2px solid var(--rk-line); border-radius: var(--rk-round); }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-send { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--rk-line); border-radius: var(--rk-round); background: none; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-send span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:is(#reading_combat, #reading_classic, #reading_room) :is(.rk-send, .rk-close):hover { color: var(--rk-name); }
+
+:is(#reading_combat, #reading_classic, #reading_room) .rk-toggle { position: relative; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-badge { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; color: #fff; background: #d0142c; font: 700 12px/18px sans-serif; text-align: center; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-badge[hidden] { display: none; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-toggle:has(.rk-badge:not([hidden])) { opacity: 1; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-toast { position: fixed; z-index: 7; top: calc(0.6rem + env(safe-area-inset-top)); left: 50%; width: max-content; max-width: min(420px, calc(100vw - 220px)); padding: 0.5rem 0.9rem; translate: -50% 0; border: 2px solid var(--rk-line); border-radius: var(--rk-round); background: var(--rk-back); overflow-wrap: anywhere; pointer-events: none; }
+:is(#reading_combat, #reading_classic, #reading_room) .rk-toast[hidden] { display: none; }
+
+/* On phones the chat sits on top, where the keyboard cannot cover it. */
+@media (max-width: 600px) {
+    :is(#reading_combat, #reading_classic, #reading_room).rk-open { padding-top: 34dvh; padding-right: 0; }
+    :is(#reading_combat, #reading_classic, #reading_room) .rk-chat { left: 0; bottom: auto; width: auto; height: 34dvh; gap: 0.3rem; padding: calc(0.2rem + env(safe-area-inset-top)) 0.7rem 0.5rem; border-bottom: 2px solid var(--rk-line); border-left: 0; }
+    :is(#reading_combat, #reading_classic, #reading_room) .rk-toast { top: calc(3.6rem + env(safe-area-inset-top)); max-width: calc(100vw - 2rem); }
+}

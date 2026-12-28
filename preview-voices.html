@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Enemy voices preview</title>
+    <style>
+        @font-face { font-family: 'Jersey 10'; src: url('assets/jersey-10.woff2') format('woff2'); }
+        body { max-width: 1000px; margin: 0 auto; padding: 1.5rem; color: #fff; background: #000; font: 24px/1.1 'Jersey 10', monospace; }
+        h1 { margin: 0 0 0.3rem; font-size: 2.4rem; font-weight: 400; }
+        p { margin: 0 0 1.2rem; color: #b0b0b0; }
+        main { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+        section { padding: 12px 14px; border: 3px solid #fff; }
+        div { display: flex; gap: 8px; margin-top: 10px; }
+        button { flex: 1; min-height: 44px; border: 2px solid #b0b0b0; color: #fff; background: #000; font: inherit; cursor: pointer; }
+        button:is(:hover, :focus-visible) { border-color: #ffff00; color: #ffff00; outline: 0; }
+        b { display: block; color: #ffff00; font-weight: 400; }
+        small { color: #b0b0b0; font-size: 19px; }
+        span { display: block; min-height: 1.1em; margin-top: 6px; }
+        i { flex: 0 0 4.2rem; align-self: center; font-style: normal; }
+        i.new::after { content: ' new'; color: #7dff8a; }
+    </style>
+</head>
+<body>
+    <h1>Enemy voices</h1>
+    <p>Each enemy keeps one voice, its gender and one version of it. The ones marked new were just added.</p>
+    <main></main>
+    <script type="module">
+        import { createSpeaker, placeOf, recite, VOICE_NAMES, VOICES } from './src/combat/voices.js';
+        const speaker = createSpeaker();
+        speaker.turn(true);
+        let turn = 0;
+        for (const [name, sound] of Object.entries(VOICES)) {
+            const card = document.createElement('section');
+            const line = document.createElement('span');
+            const rows = (sound.male ?? sound.female ? ['male', 'female'] : ['none']).map(gender => {
+                const row = document.createElement('div');
+                const place = placeOf(name, gender);
+                if (gender !== 'none') row.append(Object.assign(document.createElement('i'), { textContent: gender, className: place >= VOICE_NAMES.length ? 'new' : '' }));
+                for (const take of sound.loose ? [0] : [0, 1, 2]) {
+                    const button = document.createElement('button');
+                    button.textContent = sound.loose ? 'Play' : take + 1;
+                    button.setAttribute('aria-label', `Play ${name}, ${gender === 'none' ? '' : `${gender}, `}version ${take + 1}`);
+                    button.addEventListener('click', () => {
+                        const mine = ++turn;
+                        recite('So, you came after all. How brave of you!', { show: text => { line.textContent = text; }, blip: () => speaker.blip({ sound, place, take, shift: 0 }), isOver: () => mine !== turn });
+                    });
+                    row.append(button);
+                }
+                return row;
+            });
+            card.append(Object.assign(document.createElement('b'), { textContent: name }), Object.assign(document.createElement('small'), { textContent: sound.about }), ...rows, line);
+            document.querySelector('main').append(card);
+        }
+    </script>
+</body>
+</html>

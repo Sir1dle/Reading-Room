@@ -1,0 +1,16 @@
+voices.flac: enemy voices for Deltarune mode
+
+The syllables were cut, tuned, filtered and mixed from these recordings:
+
+Text/Dialogue Bleeps Pack by dmochas
+https://dmochas-assets.itch.io/dmochas-bleeps-pack
+Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Used, with changes, in the plain, soft and rattle voices.
+
+Voiceover Pack and Voiceover Pack: Fighter by Kenney
+https://kenney.nl
+Creative Commons Zero, https://creativecommons.org/publicdomain/zero/1.0/
+
+Creature sound effects by SpritePilot
+https://spritepilot.com/free-game-assets/sound-effects/creatures
+Creative Commons Zero, https://creativecommons.org/publicdomain/zero/1.0/

@@ -1,0 +1,90 @@
+// The stat roll: how gifted a character is, from F- to SS+, and very rarely Z. Levels say how far someone has come, tiers what they were born with.
+import { isOn } from './ideas.js';
+import { getSettings, saveSettings } from './settings.js';
+
+const LETTERS = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS'];
+export const TIERS = [...LETTERS.flatMap(letter => [`${letter}-`, letter, `${letter}+`]), 'Z'];
+const TOP = TIERS.length - 1;
+const Z_CHANCE = 0.005;
+// How often each letter comes up, from F to SS.
+const CHANCES = [10, 16, 22, 21, 15, 9, 5, 2];
+// How far a single stat can be from the overall tier, in steps.
+const SPREAD = 3;
+const WEAKEST = 0.75;
+const STRONGEST = 1.45;
+const Z_FORCE = 2;
+
+export const STATS = [
+    { id: 'strength', name: 'Strength', about: 'damage dealt' },
+    { id: 'toughness', name: 'Toughness', about: 'resistance to hits' },
+    { id: 'spirit', name: 'Spirit', about: 'healing done' },
+    { id: 'charm', name: 'Charm', about: 'sway over others' },
+];
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const isTier = value => TIERS.includes(value);
+
+function rollTier(random) {
+    if (random() < Z_CHANCE) return TOP;
+    let left = random() * CHANCES.reduce((sum, chance) => sum + chance, 0);
+    const letter = CHANCES.findIndex(chance => (left -= chance) < 0);
+    return Math.max(0, letter) * 3 + Math.floor(random() * 3);
+}
+
+// Only the host rolls, so nobody can send in a roll of their own.
+export function rollStats(random = Math.random) {
+    const at = rollTier(random);
+    const near = () => (at === TOP ? TOP : clamp(at + Math.floor(random() * (2 * SPREAD + 1)) - SPREAD, 0, TOP - 1));
+    return { tier: TIERS[at], stats: Object.fromEntries(STATS.map(({ id }) => [id, TIERS[near()]])) };
+}
+
+// Null when this is not a complete roll, such as from a broken save or another version.
+export function readRoll(raw) {
+    if (!isTier(raw?.tier) || !STATS.every(({ id }) => isTier(raw.stats?.[id]))) return null;
+    return { tier: raw.tier, stats: Object.fromEntries(STATS.map(({ id }) => [id, raw.stats[id]])) };
+}
+
+// Rolls are kept by persona name, like levels. Null while the idea is off.
+export const getRoll = name => (isOn('tiers') ? readRoll(getSettings().rolls[name]) : null);
+
+// Everyone rolls once, so a bad roll cannot be tried again.
+export function rollFor(name) {
+    if (!isOn('tiers') || getRoll(name)) return getRoll(name);
+    getSettings().rolls[name] = rollStats();
+    saveSettings();
+    return getRoll(name);
+}
+
+// Z is only ever rolled, so nobody can be raised to it.
+export const isRaisable = roll => Boolean(roll) && TIERS.indexOf(roll.tier) < TOP - 1;
+export function raiseRoll(roll, steps) {
+    if (!roll || !steps) return roll;
+    const raise = tier => (tier === TIERS[TOP] ? tier : TIERS[Math.min(TOP - 1, TIERS.indexOf(tier) + steps)]);
+    return { tier: raise(roll.tier), stats: Object.fromEntries(STATS.map(({ id }) => [id, raise(roll.stats[id])])) };
+}
+
+// 1 for someone without a roll, so enemies and players who never rolled stay as they are.
+export function tierForce(roll, stat) {
+    const at = TIERS.indexOf(roll?.stats[stat]);
+    if (at < 0) return 1;
+    return at === TOP ? Z_FORCE : WEAKEST + (STRONGEST - WEAKEST) * at / (TOP - 1);
+}
+
+// Fighters carry their roll as "roll".
+export const tierMod = {
+    id: 'tiers', order: 10,
+    damage: (value, { actor, target }) => value * tierForce(actor.roll, 'strength') / tierForce(target.roll, 'toughness'),
+    heal: (value, { actor }) => value * tierForce(actor.roll, 'spirit'),
+    talk: (value, { actor }) => value * tierForce(actor.roll, 'charm'),
+};
+
+export const describeRoll = ({ tier, stats }) => `${tier} tier overall (${STATS.map(({ id, name }) => `${name} ${stats[id]}`).join(', ')})`;
+
+// For the story AI. "people" is a list of { name, roll }.
+export function tierNote(people) {
+    const rolled = people.filter(({ roll }) => roll);
+    if (!rolled.length) return '';
+    return `[Natural talent, ranked from F- (hopeless) to SS+ (once in a generation), with Z beyond all ranks:
+${rolled.map(({ name, roll }) => `${name}: ${describeRoll(roll)}`).join('\n')}
+Let it show in how easily things come to them and how others size them up. It is talent, not training. Never name the ranks in the story unless the world itself has them.]`;
+}

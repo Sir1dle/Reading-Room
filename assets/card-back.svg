@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="320" viewBox="0 0 200 320" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#b08a52">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="#3a2419"/><stop offset="1" stop-color="#170f0c"/></radialGradient>
+    <pattern id="p" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M10 0L20 10L10 20L0 10Z" stroke-width="0.600" opacity="0.280"/><circle cx="10" cy="10" r="0.900" fill="#b08a52" stroke="none" opacity="0.350"/></pattern>
+  </defs>
+  <rect width="200" height="320" fill="url(#g)" stroke="none"/>
+  <rect width="200" height="320" fill="url(#p)" stroke="none"/>
+  <g transform="translate(100 146)">
+    <circle r="50" fill="#1d120e" stroke-width="1.400"/>
+    <circle r="45" stroke-width="0.700" opacity="0.600"/>
+    <g stroke-width="1" opacity="0.800">
+      <path d="M0 -50V-68M0 50V68M-50 0H-68M50 0H68"/>
+      <path d="M35.400 -35.400L45 -45M-35.400 -35.400L-45 -45M35.400 35.400L45 45M-35.400 35.400L-45 45"/>
+    </g>
+    <path d="M0 -76L5 -70L0 -64L-5 -70ZM0 64L5 70L0 76L-5 70ZM-76 0L-70 -5L-64 0L-70 5ZM64 0L70 -5L76 0L70 5Z" fill="#b08a52" stroke="none"/>
+    <path d="M0 -12C-8 -19 -19 -20 -29 -17V14C-19 11 -8 12 0 19C8 12 19 11 29 14V-17C19 -20 8 -19 0 -12ZM0 -12V19" stroke="#d9b77e" stroke-width="1.600" stroke-linejoin="round"/>
+    <path d="M-23 -9C-17 -10 -11 -9 -6 -5M-23 -2C-17 -3 -11 -2 -6 2M23 -9C17 -10 11 -9 6 -5M23 -2C17 -3 11 -2 6 2" stroke="#d9b77e" stroke-width="0.900" opacity="0.700"/>
+  </g>
+</svg>

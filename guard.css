@@ -1,0 +1,63 @@
+/* App themes style bare headings, checkboxes and sliders, sometimes with !important. This keeps them out of our screens. */
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) :is(h1, h2, h3, h4) { padding: 0; border: 0; text-align: inherit; }
+
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) :is(input[type='checkbox'], input[type='radio']) {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    min-height: 20px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #a98955 !important;
+    border-radius: 4px !important;
+    background: #10110f !important;
+    box-shadow: none !important;
+    filter: none;
+    transform: none;
+    cursor: pointer;
+}
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) input[type='radio'] { border-radius: 50% !important; }
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) :is(input[type='checkbox'], input[type='radio']):checked { border-color: #d9b77e !important; background: #d9b77e !important; }
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) :is(input[type='checkbox'], input[type='radio'])::before {
+    content: '' !important;
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: #21170b !important;
+    box-shadow: none !important;
+    clip-path: polygon(14% 44%, 0 60%, 40% 96%, 100% 18%, 85% 5%, 38% 66%);
+    transform: scale(0) !important;
+    transition: none;
+}
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) input[type='radio']::before { clip-path: circle(35%); }
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) :is(input[type='checkbox'], input[type='radio']):checked::before { transform: scale(1) !important; }
+
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) input[type='range'] {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 4px;
+    min-height: 4px;
+    margin: 20px 0;
+    border-radius: 2px;
+    background: #80653f !important;
+    box-shadow: none !important;
+}
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #21170b !important;
+    border-radius: 50%;
+    background: #d9b77e !important;
+    box-shadow: none !important;
+}
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) :is(textarea, input) { caret-color: #d9b77e; }
+:is(#reading_room, #reading_fight, #reading_combat, #reading_classic) ::selection { color: #21170b; background: #d9b77e; }

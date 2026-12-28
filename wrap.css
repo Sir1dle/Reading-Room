@@ -1,0 +1,49 @@
+/* The end of a session, and the same parts in the World screen. */
+#reading_room .rr-picker.rz-root { display: flex; flex-direction: column; width: min(860px, calc(100vw - 2rem)); height: min(780px, calc(100dvh - 3rem)); max-height: none; overflow: hidden; border-color: #a07c48; background: linear-gradient(170deg, #2b1b14, #110c0b); }
+#reading_room .rr-picker.rz-root:not([open]) { display: none; }
+#reading_room .rz-scroll { flex: 1; min-height: 0; padding: 0.2rem 0.6rem 1rem 0.2rem; overflow-y: auto; overflow-wrap: anywhere; }
+#reading_room .rz-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 2rem; }
+#reading_room .rz-content[hidden], #reading_room .rz-book[hidden], #reading_room .rz-form[hidden] { display: none; }
+#reading_room .rz-wait { display: flex; align-items: center; justify-content: center; gap: 0.8rem; min-height: 9rem; color: var(--rr-muted); font-size: 1.1rem; }
+#reading_room .rz-note:empty { display: none; }
+#reading_room .rz-note { margin-top: 0.8rem; color: #ff9c85; }
+
+#reading_room .rz-episode { display: grid; justify-items: center; gap: 0.9rem; padding: 1.6rem 1rem 0.4rem; text-align: center; }
+#reading_room .rz-episode small { color: var(--rr-muted); font-size: 1rem; }
+#reading_room .rz-episode h3 { max-width: 18ch; color: #f0d6a4; font-size: clamp(1.8rem, 5vw, 2.9rem); font-weight: 700; line-height: 1.1; letter-spacing: 0; text-transform: none; text-wrap: balance; }
+#reading_room .rz-episode blockquote { max-width: 56ch; margin: 0.3rem 0 0; padding: 0; border: 0; background: none; }
+#reading_room .rz-episode blockquote p { font-size: 1.12rem; font-style: italic; }
+#reading_room .rz-episode cite { color: var(--rr-muted); font-style: normal; }
+#reading_room .rz-next { max-width: 56ch; margin-top: 0.6rem; }
+#reading_room .rz-next strong { color: var(--rr-gold); }
+
+#reading_room .rz-awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; }
+#reading_room .rz-award { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 0.9rem; }
+#reading_room .rz-face { display: grid; place-items: center; width: 76px; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--rr-line); border-radius: 6px; font-size: 1.8rem; }
+#reading_room .rz-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+#reading_room .rz-award h4 { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--rr-gold); font-size: 0.98rem; font-weight: 600; }
+#reading_room .rz-award strong { color: #f0d6a4; font-size: 1.12rem; }
+#reading_room .rz-award p { margin-top: 0.2rem; font-size: 0.96rem; }
+
+#reading_room .rz-paper { padding: 1.3rem 1.5rem 1.5rem; color: #2a2018; background: radial-gradient(ellipse at 50% 30%, #eadfc4, #cfbd97 95%); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
+#reading_room .rz-paper header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1rem; padding-bottom: 0.5rem; border-bottom: 3px double #4a3a28; }
+#reading_room .rz-paper header strong { font-size: 1.25rem; }
+#reading_room .rz-paper small { color: #55432f; font-size: 0.9rem; }
+#reading_room .rz-paper h3 { margin: 0.9rem 0 0.7rem; color: #1f1710; font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; line-height: 1.15; letter-spacing: 0; text-transform: none; text-wrap: balance; }
+#reading_room .rz-paper h4 { margin: 1rem 0 0.4rem; color: #1f1710; font-size: 1.08rem; font-weight: 700; }
+#reading_room .rz-column { columns: 2 260px; column-gap: 1.6rem; }
+#reading_room .rz-paper ul { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-style: italic; }
+
+#reading_room .rz-book h3 { margin-bottom: 0.8rem; font-size: 1.15rem; letter-spacing: 0; text-transform: none; }
+#reading_room .rz-diary { display: grid; gap: 0.8rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+#reading_room .rz-diary p { font-style: italic; }
+#reading_room .rz-diary small { color: var(--rr-muted); font-size: 0.93rem; }
+#reading_room .rz-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 0.7rem; margin-bottom: 0.6rem; }
+#reading_room .rz-input { min-height: 3.6rem; margin: 0; resize: vertical; }
+
+@media (max-width: 760px) {
+    #reading_room .rr-picker.rz-root { width: 100vw; height: 100dvh; max-width: none; margin: 0; border: 0; border-radius: 0; padding: calc(0.7rem + env(safe-area-inset-top)) 0.9rem calc(0.7rem + env(safe-area-inset-bottom)); }
+    #reading_room .rz-form { grid-template-columns: minmax(0, 1fr); }
+    #reading_room .rz-paper { padding: 1rem 1.1rem 1.2rem; }
+    #reading_room .rz-root .rs-choices .rr-button { flex: 1 1 auto; }
+}

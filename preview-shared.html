@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shared fight preview</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { box-sizing: border-box; min-height: 100vh; margin: 0; color: #eee0c6; background: #120c0c; font: 16px Georgia, serif; }
+        .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.6rem; }
+        .top p { flex: 1 1 100%; margin: 0; }
+        .top button, .top select, .seat button { min-height: 44px; padding: 0 1rem; border: 1px solid #80653f; border-radius: 6px; color: inherit; background: #1c1a15; font: inherit; cursor: pointer; }
+        .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 0.6rem; padding: 0 0.6rem 0.6rem; }
+        .screens h2 { margin: 0 0 0.3rem; font-size: 1rem; }
+        .screens iframe { display: block; box-sizing: border-box; width: 100%; height: calc(100vh - 11rem); min-height: 640px; border: 1px solid #80653f; }
+        .seat { display: grid; place-content: center; min-height: 100vh; text-align: center; }
+    </style>
+</head>
+<body>
+    <script type="module">
+        import { createTalk } from './src/combat/chat.js';
+        import { sampleDuel, sampleFight as classicFight } from './src/combat/classic/samples.js';
+        import { openClassic } from './src/combat/classic/ui.js';
+        import { createGuest } from './src/combat/guest.js';
+        import { MODES } from './src/combat/modes.js';
+        import { readTrial, sampleReward } from './src/combat/sample-levels.js';
+        import { sampleFight, SAMPLE_LIST } from './src/combat/samples.js';
+        import { createTable } from './src/combat/table.js';
+        import { el } from './src/dom.js';
+
+        const HOST = 'siridle';
+        const FRIEND = 'mira';
+        const query = new URLSearchParams(location.search);
+        readTrial(query);
+        const seat = query.get('as');
+        const isDuel = query.get('fight') === 'duel';
+        const fight = isDuel ? 'duel' : SAMPLE_LIST.find(({ id }) => id === query.get('fight'))?.id ?? 'king';
+        // A duel is always turn-based.
+        const mode = MODES.find(({ id }) => id === (isDuel ? 'classic' : query.get('mode'))) ?? MODES[0];
+        const sample = isDuel ? sampleDuel([HOST, FRIEND]) : (mode.id === 'classic' ? classicFight : sampleFight)(fight);
+        const players = sample.players.filter(({ id }) => [HOST, FRIEND].includes(id));
+
+        // Messages between the two screens are turned into text and arrive later, as they would over the internet.
+        const DELAY_MS = 40;
+        function sendTo(other, message) {
+            const text = JSON.stringify(message);
+            setTimeout(() => parent.document.querySelector(`iframe[data-seat="${other}"]`)?.contentWindow.hear?.(JSON.parse(text)), DELAY_MS);
+        }
+
+        function showHost() {
+            const talk = createTalk(HOST);
+            const friend = players.find(({ id }) => id === FRIEND);
+            let hearFight = null;
+            talk.subscribe(message => sendTo(FRIEND, { kind: 'talk', value: message }));
+            window.hear = message => {
+                if (message.kind === 'talk') talk.add(FRIEND, message.value);
+                else hearFight?.(friend, message.value);
+            };
+            const channel = {
+                players: () => players,
+                send: value => sendTo(FRIEND, { kind: 'fight', value }),
+                onMessage(listener) {
+                    hearFight = listener;
+                    return () => { hearFight = null; };
+                },
+                onPlayers: () => () => {},
+            };
+            document.body.append(el('div', 'seat', el('p', '', 'The fight is over. Press Start above for another one.')));
+            window.start = () => (isDuel ? openClassic : mode.open)({
+                ...sample, players, people: players, youId: HOST, talk, sample: false, table: createTable({ channel, mode: mode.id, youId: HOST }),
+                ...(isDuel ? {} : { reward: (beaten, id = HOST) => sampleReward(players.find(player => player.id === id), beaten) }),
+            });
+        }
+
+        function showFriend() {
+            const talk = createTalk(FRIEND);
+            talk.send = value => { if (value.trim()) sendTo(HOST, { kind: 'talk', value: value.trim() }); };
+            const back = el('button', '', 'Return to the fight');
+            const note = el('p', '', 'Waiting for the host to start a fight.');
+            const guest = createGuest({ players, people: players, youId: FRIEND, talk }, {
+                send: value => sendTo(HOST, { kind: 'fight', value }),
+                onChange() {
+                    back.hidden = !guest.canReturn();
+                    note.textContent = guest.canReturn() ? 'You left the fight screen. Your character defends until you return.' : 'Waiting for the host to start a fight.';
+                },
+            });
+            back.hidden = true;
+            back.addEventListener('click', guest.open);
+            document.body.append(el('div', 'seat', note, back));
+            window.hear = message => {
+                if (message.kind === 'talk') talk.add(message.value.playerId, message.value.text);
+                else guest.hear(message.value);
+            };
+        }
+
+        function showBoth() {
+            const choice = (label, options, value) => {
+                const node = el('select', '', ...options.map(([id, name]) => {
+                    const option = el('option', '', name);
+                    option.value = id;
+                    return option;
+                }));
+                node.setAttribute('aria-label', label);
+                node.value = value;
+                return node;
+            };
+            const modes = choice('Kind of fight', MODES.map(({ id, name }) => [id, name]), mode.id);
+            const fights = choice('Enemies', [...SAMPLE_LIST.map(({ id, label }) => [id, label]), ['duel', 'Duel: SirIdle against Mira']], fight);
+            const start = el('button', '', 'Start');
+            const screens = el('div', 'screens');
+            start.addEventListener('click', async () => {
+                const frames = [[HOST, 'The host (SirIdle)'], [FRIEND, 'A friend (Mira)']].map(([id, title]) => {
+                    const frame = el('iframe');
+                    frame.dataset.seat = id;
+                    frame.title = title;
+                    frame.src = `preview-shared.html?${new URLSearchParams({ ...Object.fromEntries(query), as: id, fight: fights.value, mode: modes.value })}`;
+                    return { frame, box: el('section', '', el('h2', '', title), frame) };
+                });
+                const loaded = frames.map(({ frame }) => new Promise(resolve => frame.addEventListener('load', resolve, { once: true })));
+                screens.replaceChildren(...frames.map(({ box }) => box));
+                await Promise.all(loaded);
+                frames[0].frame.contentWindow.start?.();
+            });
+            document.body.append(el('div', 'top', el('p', '', 'One fight on two screens. Pick a move on both. Keys go to the screen you clicked last.'), modes, fights, start), screens);
+            start.click();
+        }
+
+        if (seat === HOST) showHost();
+        else if (seat === FRIEND) showFriend();
+        else showBoth();
+    </script>
+</body>
+</html>

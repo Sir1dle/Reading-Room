@@ -1,0 +1,12 @@
+{
+    "display_name": "The Reading Room",
+    "description": "Roleplay together with friends. The host's setup runs the AI.",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "Sir1dle",
+    "version": "0.1.0",
+    "homePage": ""
+}
