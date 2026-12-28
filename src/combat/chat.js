@@ -43,6 +43,11 @@ export function createChat(root, { talk, players, people = players, youId }, { b
     toggle.classList.add('rk-toggle');
     toggle.append(badge);
 
+    // Covers and questions hide the button above, so this one shows on top of them. See chat.css.
+    const floatBadge = el('b', 'rk-badge');
+    const float = button('rk-float', 'fa-comments', 'Chat', () => open());
+    float.append(floatBadge);
+
     const list = el('div', 'rk-list');
     list.tabIndex = 0;
     list.setAttribute('role', 'log');
@@ -78,8 +83,11 @@ export function createChat(root, { talk, players, people = players, youId }, { b
     }
 
     function renderToggle() {
-        badge.textContent = unread ? String(Math.min(unread, 99)) : '';
-        badge.hidden = !unread;
+        for (const node of [badge, floatBadge]) {
+            node.textContent = unread ? String(Math.min(unread, 99)) : '';
+            node.hidden = !unread;
+        }
+        float.hidden = people.length < 2;
         toggle.setAttribute('aria-expanded', String(!panel.hidden));
         toggle.title = unread ? `Chat, ${unread} new` : 'Chat';
     }
@@ -99,7 +107,10 @@ export function createChat(root, { talk, players, people = players, youId }, { b
         panel.hidden = true;
         root.classList.remove('rk-open');
         renderToggle();
-        onLeave();
+        // The keys go back to what is in front, not to the fight behind it.
+        const front = root.querySelector(':scope > :is(.rq-moment, .rc-cover:not([hidden]))');
+        if (front) front.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+        else onLeave();
     }
 
     form.addEventListener('submit', event => {
@@ -117,6 +128,7 @@ export function createChat(root, { talk, players, people = players, youId }, { b
 
     const unsubscribe = talk.subscribe(message => {
         learnNames();
+        float.hidden = people.length < 2;
         if (!panel.hidden) {
             renderList();
             return;
@@ -133,7 +145,7 @@ export function createChat(root, { talk, players, people = players, youId }, { b
         unsubscribe();
         clearTimeout(timer);
     });
-    root.append(panel, toast);
+    root.append(float, panel, toast);
     renderToggle();
 
     return {

@@ -8,6 +8,7 @@ import { createRoom, enterRoom, MAX_SAY, MAX_SEATS } from './room.js';
 import { askFear, fearBadge } from './story/phobia-ui.js';
 import { openSampleStory } from './story/sample-chat.js';
 import { openChatStory, openRemoteStory, prepareChat } from './story/start.js';
+import { openIdeas, tagList } from './tags.js';
 
 const ITEMS_PER_PAGE = 20;
 const STATUS = {
@@ -28,9 +29,10 @@ function seat(player, { youId, onKick, rolls, onFear, onPersona }) {
     const node = el('article', `rr-seat rr-${status}`,
         portrait('rr-portrait', player.name, fullPicture(player.avatar)),
         el('div', 'rr-plate',
-            el('strong', '', player.name),
-            el('em', '', player.id === youId ? 'You' : player.host ? 'Host' : 'Player'),
-            el('span', 'rr-status', icon(statusIcon), statusText),
+            el('div', 'rr-who',
+                el('strong', '', player.name),
+                el('em', '', player.id === youId ? 'You' : player.host ? 'Host' : 'Player'),
+                el('span', 'rr-status', icon(statusIcon), statusText)),
             ...(rolls ? [rollBadge(player, { isYou: player.id === youId, ...rolls })] : []),
             ...(onFear ? [fearBadge(player, { isYou: player.id === youId, onAsk: () => onFear(player) })] : [])),
     );
@@ -43,6 +45,14 @@ function seat(player, { youId, onKick, rolls, onFear, onPersona }) {
         node.append(button('rr-icon rr-kick', 'fa-user-xmark', `Remove ${player.name}`, () => onKick(player)));
     }
     return node;
+}
+
+// Phones show all open seats as one line.
+function openLine(count, onInvite) {
+    const seats = `${count} open seat${count === 1 ? '' : 's'}`;
+    const line = button('rr-open-line', onInvite ? 'fa-user-plus' : 'fa-chair', onInvite ? `Invite a friend (${seats})` : seats, onInvite ?? (() => {}));
+    line.disabled = !onInvite;
+    return line;
 }
 
 function createRoot(label) {
@@ -350,6 +360,7 @@ function showRoom(room) {
     const rolls = {
         onRoll: () => {
             notify('');
+            asked = true;
             room.roll();
         },
         onShow: player => openRoll(root, player),
@@ -361,8 +372,8 @@ function showRoom(room) {
             room.setFear(fear);
         },
     });
-    // The dice only roll for a result that arrives while this screen is open.
-    let unrolled = false;
+    // The dice only roll for someone who pressed the button, not when a card brings back an old roll.
+    let asked = false;
     let ended = false;
     forget = room.subscribe(state => {
         if (!isHost && state.started && !state.ended) {
@@ -383,15 +394,16 @@ function showRoom(room) {
         const rolling = has('tiers');
         const fearing = has('phobias');
         const you = state.players.find(player => player.id === state.youId);
-        if (unrolled && rolling && you?.roll) playRoll(root, you);
-        unrolled = rolling && Boolean(you) && !you.roll;
-        draw(seats, [state.players, state.youId, rolling, fearing], () => [
-            ...state.players.map(player => seat(player, { youId: state.youId, onKick: isHost ? player => askKick(root, room, player) : null, rolls: rolling ? rolls : null, onFear: fearing ? onFear : null, onPersona })),
+        if (asked && rolling && you?.roll) playRoll(root, you);
+        if (!rolling || you?.roll) asked = false;
+        draw(seats, [state.players, state.youId, rolling, fearing, Boolean(state.card)], () => [
+            ...state.players.map(player => seat(player, { youId: state.youId, onKick: isHost ? player => askKick(root, room, player) : null, rolls: rolling ? { ...rolls, hasCard: Boolean(state.card) } : null, onFear: fearing ? onFear : null, onPersona })),
             ...Array.from({ length: MAX_SEATS - state.players.length }, () => {
                 const open = button('rr-seat rr-open', isHost ? 'fa-plus' : 'fa-chair', isHost ? 'Invite a friend' : 'Open seat', invite);
                 open.disabled = !isHost;
                 return open;
             }),
+            ...(full ? [] : [openLine(MAX_SEATS - state.players.length, isHost ? invite : null)]),
         ]);
         draw(requests, [state.requests, full], () => requestRows(room));
         waitingText.textContent = state.hostAway ? 'The connection to the host dropped. Reconnecting...'
@@ -416,7 +428,7 @@ function showRoom(room) {
 
         if (!isHost) {
             draw(ideasView, state.ideas, () => [el('h3', '', 'Switched on by the host'),
-                ...(state.ideas.length ? state.ideas.map(({ name, about }) => el('p', '', el('strong', '', name), el('small', '', about))) : [el('p', 'rr-hint', 'No extras.')])]);
+                ...(state.ideas.length ? [tagList(state.ideas), button('rr-button rr-ideas-open', 'fa-lightbulb', `Ideas switched on (${state.ideas.length})`, () => openIdeas(root, room.state.ideas))] : [el('p', 'rr-hint', 'No extras.')])]);
         }
 
         draw(messages, state.chat, () => (state.chat.length

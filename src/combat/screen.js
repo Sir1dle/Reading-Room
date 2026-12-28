@@ -488,7 +488,7 @@ export function createScreen(source, onClose, { onLeave = null } = {}) {
     function showCover(heading, text, ...actions) {
         cover.replaceChildren(el('div', 'rc-cover-box', el('h2', '', heading), el('p', '', text), el('div', 'rc-cover-actions', ...actions)));
         cover.hidden = false;
-        actions[0]?.focus();
+        if (!chat.hasFocus()) actions[0]?.focus();
     }
 
     root.addEventListener('keydown', event => {

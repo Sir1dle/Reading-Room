@@ -13,7 +13,7 @@
 :is(#reading_combat, #reading_classic) .rq-body:empty { display: none; }
 :is(#reading_combat, #reading_classic) :is(.rq-option, .rq-mash) { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; padding: 0.4rem 0.9rem; border: 2px solid var(--rq-line); border-radius: var(--rq-round); color: inherit; background: transparent; font: inherit; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer; }
 :is(#reading_combat, #reading_classic) :is(.rq-option, .rq-mash):is(:hover, :focus-visible) { border-color: var(--rq-color); color: var(--rq-color); }
-:is(#reading_combat, #reading_classic) .rq-mash { min-height: 84px; font-size: 1.3em; touch-action: manipulation; user-select: none; }
+:is(#reading_combat, #reading_classic) .rq-mash { min-height: 84px; font-size: 1.3em; touch-action: none; -webkit-touch-callout: none; user-select: none; }
 :is(#reading_combat, #reading_classic) .rq-mash:active { color: #000; background: var(--rq-color); }
 :is(#reading_combat, #reading_classic) .rq-hold { touch-action: none; -webkit-touch-callout: none; }
 :is(#reading_combat, #reading_classic) .rq-hold.rq-held { color: #000; background: var(--rq-color); }
@@ -33,3 +33,10 @@
 @keyframes rq-time { to { transform: scaleX(0); } }
 @keyframes rq-slow { from { opacity: 0; } }
 :is(#reading_combat, #reading_classic).rc-calm .rq-moment { animation: none; }
+
+/* Room for two thumbs, and for the chat button above it. */
+@media (max-width: 600px) {
+    :is(#reading_combat, #reading_classic) .rq-moment { padding-top: calc(4rem + env(safe-area-inset-top)); }
+    :is(#reading_combat, #reading_classic) .rq-mash:not(.rq-hold) { min-height: 170px; }
+    :is(#reading_combat, #reading_classic).rk-open .rq-moment { top: 34dvh; right: 0; padding-top: 1rem; }
+}

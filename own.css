@@ -24,9 +24,6 @@
 #reading_room .ro-split > header strong { color: #f0d6a4; font-size: 1.15rem; overflow-wrap: anywhere; }
 #reading_room .ro-split > header p { color: #cdbb9b; font-size: 0.95rem; overflow-wrap: anywhere; }
 #reading_room .ro-parting h3 { margin: 1.1rem 0 0.5rem; }
-#reading_room .ro-extras > p { margin-top: 0.8rem; overflow-wrap: anywhere; }
-#reading_room .ro-extras strong { display: block; color: var(--rr-gold); }
-#reading_room .ro-extras small { color: var(--rr-muted); font-size: 0.9rem; }
 @media (max-width: 700px) {
     #reading_room .ro-split > header { margin: 0.7rem 0.9rem 0; }
     #reading_room .ro-split .rs-actions .rr-button { flex: 1 1 40%; }

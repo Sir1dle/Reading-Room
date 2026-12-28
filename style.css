@@ -191,6 +191,7 @@
     padding: 3rem 0.7rem 1rem;
     background: linear-gradient(transparent, rgba(16, 9, 7, 0.88) 45%, rgba(16, 9, 7, 0.96));
 }
+#reading_room .rr-who { display: contents; }
 #reading_room .rr-plate strong { color: #f0d6a4; font-size: 1.15rem; line-height: 1.2; }
 #reading_room .rr-plate em { color: #cdbb9b; font-size: 0.9rem; }
 
@@ -341,9 +342,20 @@
 #reading_room .rr-session-text p { margin-top: 0.3rem; color: #cdbb9b; }
 #reading_room .rr-session-card .rr-button { justify-self: start; }
 #reading_room .rr-ideas { flex: none; max-height: 150px; margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid #554832; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; }
-#reading_room .rr-ideas > p { margin-top: 0.4rem; }
-#reading_room .rr-ideas strong { display: block; color: var(--rr-gold); }
-#reading_room .rr-ideas small { color: var(--rr-muted); font-size: 0.85rem; }
+#reading_room .rr-ideas > :is(p, .rr-tags) { margin-top: 0.5rem; }
+#reading_room .rr-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+#reading_room .rr-tag { min-height: 36px; padding: 0.25rem 0.8rem; border: 1px solid #6d5433; border-radius: 99px; color: #f0d6a4; background: #1c1a15; font-size: 0.92rem; line-height: 1.2; }
+#reading_room .rr-tag:is(:hover, [aria-expanded='true']) { border-color: var(--rr-gold); background: #3a2419; }
+#reading_room .rr-note { width: 20rem; max-width: calc(100vw - 1rem); padding: 0.7rem 0.9rem; border: 1px solid var(--rr-gold); border-radius: 8px; color: var(--rr-text); background: #2b1b14; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); font-size: 0.95rem; text-align: left; overflow-wrap: anywhere; pointer-events: none; }
+#reading_room .rr-note:popover-open { position: fixed; inset: auto; margin: 0; }
+#reading_room .rr-note strong { color: #f0d6a4; }
+#reading_room .rr-note p { margin: 0.2rem 0 0; }
+#reading_room .rr-idea { padding: 0.1rem 0.2rem 0.1rem 0.75rem; }
+#reading_room .rr-idea > :not(.rr-idea-name) { margin: 0 0.5rem 0.4rem 0; }
+#reading_room .rr-idea-name { display: flex; align-items: center; gap: 0.4rem; }
+#reading_room .rr-idea-name .rr-toggle { flex: 1; min-width: 0; }
+#reading_room .rr-idea-name .rr-icon { border-color: transparent; background: none; }
+#reading_room :is(.rr-ideas-open, .rr-open-line) { display: none; }
 
 #reading_room .rr-messages { flex: 1; min-height: 60px; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; }
 #reading_room .rr-messages p + p { margin-top: 0.3rem; }
@@ -441,18 +453,42 @@
 @media (max-width: 600px) {
     #reading_room .rr-shell { padding: 0.7rem 0.7rem 0; }
     #reading_room h1 { font-size: 1.15rem; }
-    #reading_room .rr-header { justify-content: center; gap: 0.4rem 0.9rem; }
+    #reading_room .rr-header { justify-content: center; gap: 0.2rem 0.6rem; padding-bottom: 0.3rem; }
+    #reading_room .rr-code { padding: 0 0.35rem; font-size: 0.92rem; }
     #reading_room .rr-header > i { font-size: 1.5rem; }
     #reading_room .rr-header > .rr-icon { order: -1; margin-left: 0; }
     #reading_room .rr-header > :is(i, h1) { order: -2; }
-    #reading_room .rr-header > h1 { flex: 1; }
+    #reading_room .rr-header > h1 { flex: 1 0 calc(100% - 7.5rem); }
     #reading_room .rr-panel { grid-column: 1 / -1; padding: 1.1rem; }
 
-    #reading_room .rr-seats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
-    #reading_room .rr-seat { height: 215px; grid-column: span 2; }
-    #reading_room .rr-seat:first-child { grid-column: 1 / -1; height: 260px; }
-    #reading_room .rr-seat.rr-open { grid-column: span 1; height: 120px; padding-bottom: 0.7rem; font-size: 0.78rem; line-height: 1.2; }
-    #reading_room .rr-open i { display: none; }
+    /* Only the middle scrolls, so the buttons below never lie on top of it. */
+    #reading_room .rr-shell:not(.rr-join) { height: 100%; gap: 0.6rem; }
+    #reading_room .rr-shell:not(.rr-join) .rr-main { grid-auto-rows: max-content; align-content: start; gap: 0.7rem; overflow-y: auto; scrollbar-width: none; }
+    #reading_room .rr-shell:not(.rr-join) .rr-footer { position: static; padding-top: 0.6rem; border-top: 1px solid var(--rr-line); background: none; }
+
+    /* One row for each player: picture, name and status, and their buttons underneath. */
+    #reading_room .rr-seats { display: flex; flex-direction: column; gap: 0.5rem; }
+    #reading_room .rr-seats .rr-seat { flex: none; flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: 0.5rem 0.7rem; height: auto; padding: 0.6rem; text-align: left; }
+    #reading_room .rr-seats .rr-seat::before { display: none; }
+    #reading_room .rr-seats .rr-portrait { position: static; flex: 0 0 52px; height: 60px; border: 1px solid #a07c48; border-radius: 6px; font-size: 1.5rem; }
+    #reading_room .rr-seats .rr-portrait > span { margin: 0; }
+    #reading_room .rr-seats .rr-plate { display: contents; }
+    #reading_room .rr-seats .rr-who { display: flex; flex: 1 1 calc(100% - 126px); flex-wrap: wrap; align-items: center; gap: 0.15rem 0.6rem; min-width: 0; }
+    #reading_room .rr-seats .rr-who strong { flex-basis: 100%; }
+    #reading_room .rr-seats .rr-status { margin: 0; }
+    #reading_room .rr-seats .rr-crown { top: 0.3rem; left: 0.35rem; font-size: 0.9rem; }
+    #reading_room .rr-seats .rr-seat .rr-kick { position: static; background: none; }
+    #reading_room .rr-seats .rr-seat :is(.rr-tier, .rr-persona) { position: static; order: 1; max-width: 100%; min-height: 40px; margin: 0; padding: 0.2rem 0.7rem; font-size: 0.88rem; }
+    #reading_room .rr-seats .rr-seat > .rr-persona { order: 0; }
+    #reading_room .rr-seats .rr-seat:has(> .rr-persona) .rr-who { flex-basis: calc(100% - 190px); }
+    #reading_room .rr-seats .rr-tier-wait { order: 1; margin: 0; }
+    #reading_room .rr-seats .rr-seat.rr-open { display: none; }
+    #reading_room .rr-open-line { display: flex; min-height: 44px; padding: 0.3rem 0.8rem; border: 1px dashed #6d5433; border-radius: 8px; color: #cdbb9b; background: none; font-size: 0.95rem; }
+    #reading_room .rr-open-line:disabled { opacity: 1; cursor: default; }
+
+    #reading_room .rr-ideas { max-height: none; overflow: visible; }
+    #reading_room .rr-ideas:has(.rr-ideas-open) > :is(h3, .rr-tags) { display: none; }
+    #reading_room .rr-ideas-open { display: flex; width: 100%; }
 
     #reading_room .rr-controls .rr-settings { grid-template-columns: minmax(0, 1fr); }
     #reading_room .rr-session-art { height: 150px; }

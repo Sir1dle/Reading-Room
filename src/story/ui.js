@@ -19,6 +19,7 @@ import { endingsOf, findEntry } from './codex.js';
 import { createCodex } from './codex-ui.js';
 import { MAX_SEATS } from '../room.js';
 import { findPicture, onPicture } from '../pictures.js';
+import { openIdeas } from '../tags.js';
 import { findLine } from '../wiki.js';
 import { createDossier, vital } from './dossier.js';
 import { createFarewell, openLetter } from './farewell-ui.js';
@@ -331,7 +332,7 @@ export function openStory({ key = '', title, avatar = '', players, youId, chat, 
         shownGames = shape;
         gamesButton.hidden = !story.hasGames() || (solo() && !mine);
         // A dot says that it is your move, or that someone waits for players.
-        gamesButton.querySelector('.rg-dot').hidden = !(mine ? yours : tables.some(table => !table.game));
+        for (const node of [gamesButton, menuButton]) node.querySelector('.rg-dot').hidden = !(mine ? yours : tables.some(table => !table.game));
         gamesButton.title = yours ? 'Games, it is your move' : 'Games';
         gameBar.hidden = !mine;
         if (!mine) return;
@@ -683,16 +684,29 @@ export function openStory({ key = '', title, avatar = '', players, youId, chat, 
     const pastButton = button('rr-button', 'fa-clock-rotate-left', 'Flashback', pastView.open);
     const splitButton = button('rr-button', 'fa-code-branch', 'Split up', splitView.open);
     const whisperButton = button('rr-button', 'fa-user-secret', 'Whisper', whisperView.open);
-    const extrasButton = button('rr-button', 'fa-lightbulb', 'Extras', () => dialog(root, 'Switched on by the host',
-        el('div', 'ro-extras', ...room.state.ideas.map(({ name, about }) => el('p', '', el('strong', '', name), el('small', '', about))))));
+    const extrasButton = button('rr-button', 'fa-lightbulb', 'Extras', () => openIdeas(root, room.state.ideas));
     const party = talk && (room || !solo()) ? createChat(root, { talk, players, youId }, { buttonClass: 'rr-button' }) : null;
     const place = el('p');
-    const header = el('header', 'rs-header', icon('fa-book-open'), el('div', 'rs-title', el('h1', '', title), place), stats, codexButton, worldButton, gamesButton, duelButton, skipButton, pastButton, splitButton, whisperButton, ...(party ? [party.toggle] : []), ...(remote ? [extrasButton] : []));
+    // On phones everything but the chat waits behind one button. Wider screens show the menu as a part of the header.
+    const menu = el('div', 'rs-menu', stats, codexButton, worldButton, gamesButton, duelButton, skipButton, pastButton, splitButton, whisperButton, ...(remote ? [extrasButton] : []));
+    menu.id = 'reading_room_menu';
+    const menuButton = button('rr-button rs-menu-button', 'fa-bars', 'Menu', () => openMenu(!isMenuOpen()));
+    menuButton.append(el('b', 'rg-dot'));
+    menuButton.setAttribute('aria-controls', menu.id);
+    const header = el('header', 'rs-header', icon('fa-book-open'), el('div', 'rs-title', el('h1', '', title), place), ...(party ? [party.toggle] : []), menuButton, menu);
+    const isMenuOpen = () => header.classList.contains('rs-menu-open');
+    function openMenu(on) {
+        header.classList.toggle('rs-menu-open', on);
+        menuButton.setAttribute('aria-expanded', String(on));
+    }
+    openMenu(false);
+    menu.addEventListener('click', event => { if (event.target.closest('button')) openMenu(false); });
+    root.addEventListener('pointerdown', event => { if (!header.contains(event.target)) openMenu(false); });
     const fight = button('rr-button', 'fa-hand-fist', 'Fight', startFight);
     if (isHost) {
-        header.append(fight, ...(room ? [button('rr-button', 'fa-user-plus', 'Invite', () => openInvite(root, room, { manage: true }))] : []), options);
+        menu.append(fight, ...(room ? [button('rr-button', 'fa-user-plus', 'Invite', () => openInvite(root, room, { manage: true }))] : []), options);
     }
-    header.append(button('rr-icon', 'fa-right-from-bracket', 'Leave the roleplay', () => leaveStory()));
+    menu.append(button('rr-icon', 'fa-right-from-bracket', 'Leave the roleplay', () => leaveStory()));
 
     function leaveStory() {
         if (isHost && story.wrap()) {
@@ -765,6 +779,8 @@ export function openStory({ key = '', title, avatar = '', players, youId, chat, 
         renderSide();
         renderCodex();
         worldButton.hidden = !story.realm().length;
+        // Too many buttons to fit with their names, not counting the one to leave.
+        header.classList.toggle('rs-crowded', [party?.toggle, ...menu.children].filter(node => node && !node.hidden).length > 6);
         for (const node of header.querySelectorAll('.rr-button')) node.title ||= node.querySelector('span')?.textContent ?? '';
         realm.update(story.realm());
         wrapWindow.update(story.wrap());
@@ -783,6 +799,11 @@ export function openStory({ key = '', title, avatar = '', players, youId, chat, 
     // Escape should not throw away a half-written message.
     root.addEventListener('cancel', event => {
         if (event.target !== root) return;
+        if (isMenuOpen()) {
+            openMenu(false);
+            event.preventDefault();
+            return;
+        }
         const drawer = panel && !matchMedia(WIDE).matches;
         if (drawer) setPanel('');
         if (drawer || input.value.trim() || (room && !solo())) event.preventDefault();

@@ -54,12 +54,13 @@ export function playRoll(root, player) {
     spin(SPINS);
 }
 
-// What a seat shows about the roll of its player.
-export function rollBadge(player, { isYou, onRoll, onShow }) {
+// What a seat shows about the roll of its player. Rolls belong to a card, so there is nothing to roll for without one.
+export function rollBadge(player, { isYou, hasCard, onRoll, onShow }) {
     if (player.roll) {
         const badge = button(`rr-tier ${kind(player.roll.tier)}`, 'fa-dice-d20', `${player.roll.tier} tier`, () => onShow(player));
         badge.title = `See ${player.name}'s stats`;
         return badge;
     }
+    if (!hasCard) return el('span', 'rr-tier-wait', 'Rolls once a card is chosen');
     return isYou ? button('rr-tier rr-tier-roll', 'fa-dice-d20', 'Roll your stats', onRoll) : el('span', 'rr-tier-wait', 'Has not rolled yet');
 }

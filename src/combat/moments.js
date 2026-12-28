@@ -6,8 +6,8 @@ import { list, text, whole } from '../reply.js';
 
 const MAX_WORDS = 160;
 const MAX_OPTIONS = 5;
-// Presses beyond this many in a second come from something other than a finger.
-const FASTEST = 14;
+// Several fingers or keys may press at once. Beyond this many presses in a second it is something else.
+const FASTEST = 30;
 // Someone pressing through text should not answer by accident.
 const LOCKED_MS = 700;
 // Messages from friends travel, and their question opens a little later.
@@ -179,7 +179,8 @@ export function showMoment(root, moment, { youId, onAnswer }) {
             return;
         }
         if (moment.kind === 'mash') {
-            if (!['z', ' ', 'enter'].includes(key)) return;
+            // Any letter counts, so both hands can take part.
+            if ((key.length > 1 && key !== 'enter') || event.ctrlKey || event.metaKey || event.altKey) return;
             event.preventDefault();
             if (!event.repeat) press();
             return;
@@ -200,7 +201,8 @@ export function showMoment(root, moment, { youId, onAnswer }) {
     const before = document.activeElement;
     node.tabIndex = -1;
     root.append(node);
-    if (isAsked) (body.querySelector('button') ?? node).focus({ preventScroll: true });
+    // A half-written chat message keeps the keys.
+    if (isAsked && !document.activeElement?.closest('.rk-chat input')?.value) (body.querySelector('button') ?? node).focus({ preventScroll: true });
     const timer = setTimeout(() => {
         if (moment.kind === 'mash' && isAsked && !answered) {
             answered = true;

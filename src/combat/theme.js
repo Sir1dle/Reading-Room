@@ -26,7 +26,7 @@ function askForSong(name, { showCover, buttonClass }) {
             }
         });
         showCover(`No theme for ${name}`, 'Add a song yourself, or skip and fight without one.', form);
-        input.focus();
+        if (!document.activeElement?.closest('.rk-chat')) input.focus();
     });
 }
 

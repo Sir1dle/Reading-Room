@@ -6,8 +6,8 @@ const DEFAULTS = {
     leveling: false,
     // Level, XP and max potential, by persona name.
     growth: {},
-    // What each persona rolled, by name. See tiers.js.
-    rolls: {},
+    // What each persona rolled, by character card and then by name. See tiers.js.
+    cardRolls: {},
     // The animations of moves that evolved, by player and move. See story/signature.js.
     animations: {},
     // The phobia each of your own personas has, by name. It never leaves this device except to the host's AI. See story/phobia.js.
@@ -62,8 +62,18 @@ function readPreview() {
     }
 }
 
+// Older versions had one roll for each name. Every card that was already used keeps it.
+function updateRolls(settings) {
+    const { rolls } = settings;
+    if (!rolls) return;
+    delete settings.rolls;
+    settings.cardRolls ??= {};
+    for (const key of Object.keys({ ...settings.stories, ...settings.worlds })) settings.cardRolls[key] = { ...rolls, ...settings.cardRolls[key] };
+}
+
 // Older versions had one switch, "shared", for all jobs together.
 function update(settings) {
+    updateRolls(settings);
     const { ai } = settings;
     if (typeof ai?.shared !== 'boolean') return settings;
     for (const job of Object.keys(DEFAULTS.ai)) {

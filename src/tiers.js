@@ -1,4 +1,5 @@
 // The stat roll: how gifted a character is, from F- to SS+, and very rarely Z. Levels say how far someone has come, tiers what they were born with.
+import { getOpenCard } from './host.js';
 import { isOn } from './ideas.js';
 import { getSettings, saveSettings } from './settings.js';
 
@@ -44,15 +45,16 @@ export function readRoll(raw) {
     return { tier: raw.tier, stats: Object.fromEntries(STATS.map(({ id }) => [id, raw.stats[id]])) };
 }
 
-// Rolls are kept by persona name, like levels. Null while the idea is off.
-export const getRoll = name => (isOn('tiers') ? readRoll(getSettings().rolls[name]) : null);
+const rollsOf = card => getSettings().cardRolls[card || 'none'] ??= {};
+// Rolls belong to a character card and a persona name. Null while the idea is off.
+export const getRoll = (name, card = getOpenCard()) => (isOn('tiers') ? readRoll(rollsOf(card)[name]) : null);
 
-// Everyone rolls once, so a bad roll cannot be tried again.
-export function rollFor(name) {
-    if (!isOn('tiers') || getRoll(name)) return getRoll(name);
-    getSettings().rolls[name] = rollStats();
+// Everyone rolls once for each card, so coming back to a card never gives a second try.
+export function rollFor(name, card = getOpenCard()) {
+    if (!isOn('tiers') || getRoll(name, card)) return getRoll(name, card);
+    rollsOf(card)[name] = rollStats();
     saveSettings();
-    return getRoll(name);
+    return getRoll(name, card);
 }
 
 // Z is only ever rolled, so nobody can be raised to it.

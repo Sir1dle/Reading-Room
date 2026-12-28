@@ -84,7 +84,7 @@ export const IDEAS = [
     },
     {
         id: 'tiers', group: 'Your character', name: 'Stat roll',
-        about: 'Everyone rolls the dice once before the story starts, from F- up to SS+, and very rarely Z. The roll changes how hard you hit, how much you can take, how well you heal and who listens to you.',
+        about: 'Everyone rolls the dice once for each character card, from F- up to SS+, and very rarely Z. Another card means a new roll, and going back to a card brings back the first one. The roll changes how hard you hit, how much you can take, how well you heal and who listens to you.',
     },
     {
         id: 'titles', group: 'Your character', name: 'Titles',

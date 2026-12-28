@@ -3,6 +3,7 @@ import { select, toggle } from './controls.js';
 import { button, el } from './dom.js';
 import { getOption, GROUPS, IDEAS, isOn, setIdea, setOption } from './ideas.js';
 import { getSettings, saveSettings } from './settings.js';
+import { explain } from './tags.js';
 import { refreshStoryNote } from './world.js';
 
 // "onIdeas" hears that something changed, so friends can be told.
@@ -22,11 +23,11 @@ export function ideasTab({ onIdeas = () => {} }) {
     }
 
     function ideaView({ id, name, about, options }) {
-        const node = el('div', 'rr-job', toggle(name, isOn(id), on => {
+        const node = el('div', 'rr-job rr-idea', el('div', 'rr-idea-name', toggle(name, isOn(id), on => {
             flip(id, on);
             changed();
             list.querySelector(`[data-idea="${id}"] input`)?.focus();
-        }), el('p', 'rr-hint', about));
+        }), explain(button('rr-icon', 'fa-circle-question', `What ${name} does`, () => {}), { name, about })));
         node.dataset.idea = id;
         if (!isOn(id)) return node;
         if (options) {

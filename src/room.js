@@ -81,15 +81,16 @@ export function createRoom(persona) {
     const player = id => state.players.find(item => item.id === id);
     const seated = () => state.players.filter(item => !item.host).map(item => links.get(item.id)).filter(Boolean);
 
+    const rollOf = ({ name }) => (state.card ? getRoll(name, state.card.key) : null);
     // Whoever joins after the start had no chance to roll, so it is done for them.
     function showRolls() {
-        state.players.forEach(item => { item.roll = state.started ? rollFor(item.name) : getRoll(item.name); });
+        state.players.forEach(item => { item.roll = state.started && state.card ? rollFor(item.name, state.card.key) : rollOf(item); });
     }
     showRolls();
 
     function roll(who) {
-        if (!who || !isOn('tiers') || getRoll(who.name)) return;
-        note(`${who.name} rolled ${rollFor(who.name).tier} tier.`);
+        if (!who || !state.card || !isOn('tiers') || rollOf(who)) return;
+        note(`${who.name} rolled ${rollFor(who.name, state.card.key).tier} tier.`);
         update();
     }
 
@@ -314,7 +315,7 @@ export function createRoom(persona) {
         // Someone playing alone has nobody to wait for.
         startBlocker() {
             if (!state.card) return 'Choose a character card first';
-            const unrolled = isOn('tiers') ? state.players.filter(item => !getRoll(item.name)) : [];
+            const unrolled = isOn('tiers') ? state.players.filter(item => !rollOf(item)) : [];
             if (unrolled.length) return state.players.length === 1 ? 'Roll your stats first' : `Waiting for ${unrolled.map(item => item.name).join(', ')} to roll their stats`;
             const silent = isOn('phobias') ? state.players.filter(item => !item.answered) : [];
             if (silent.length) return state.players.length === 1 ? 'Answer whether you have a phobia first' : `Waiting for ${silent.map(item => item.name).join(', ')} to answer about a phobia`;
