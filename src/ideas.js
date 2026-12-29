@@ -226,6 +226,10 @@ export const IDEAS = [
         id: 'summary', group: 'Tools', name: 'Summary',
         about: 'The AI sums up older messages, so the story does not forget them in a long chat. A long chat takes several AI requests to catch up. The host can read and correct it under Options, Story. Its own API key, base URL and model are under Setup.',
     },
+    {
+        id: 'ownvoice', group: 'Tools', name: 'Don\'t speak for me',
+        about: 'A strict rule goes out last with every reply, also when you play alone: the AI may not write what a player says, does, thinks, feels or decides. It stops and waits when it is a player\'s turn to act.',
+    },
 ];
 
 const find = id => IDEAS.find(idea => idea.id === id);

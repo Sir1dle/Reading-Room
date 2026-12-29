@@ -42,6 +42,25 @@ ${fightResult}
 Continue from right after it. Do not replay the fight or change how it ended.]`;
 }
 
+// The apps put notes of the same depth in the order of their ids, so the id "yours" keeps this one behind the others.
+function ownVoiceNote({ players, tracker, skip, arrivals = [] }) {
+    if (!players.length) return '';
+    const who = names(players);
+    const moved = driven(tracker);
+    const allowed = [
+        moved.length && `the single thing another note allows for ${moved.join(' and ')}`,
+        arrivals.length && `how ${arrivals.map(({ name }) => name).join(' and ')} come into the story, without speech or thoughts`,
+        skip && 'a short, general account of how the skipped time passed, without speech or decisions',
+    ].filter(Boolean);
+    return `[Strict rule for this reply. It stands above every other instruction and above how earlier replies were written.
+${who}: played by real people. Only they decide what their characters say, do, think and feel.
+- Write no dialogue for them, not even one word, a paraphrase or a repeat of what they just wrote.
+- Write no new action, movement, expression, reaction, thought, feeling or decision for them.
+- You write the world and everyone else. Show what others do to them and what they could see, hear or physically feel, then leave the response to them.
+- When someone asks them something, or the next step is theirs, end the reply right there. Do not answer for them and do not skip past it. A shorter reply is better than one that plays them.${allowed.length ? `\nThe only exception this time: ${allowed.join('; ')}.` : ''}
+Check every sentence before you write it: if one of them is the one speaking, acting or thinking in it, leave it out.]`;
+}
+
 const talentNote = ({ players, tracker }) => tierNote(players.map(({ name }) => ({ name, roll: rollOf(name, tracker) })));
 
 // "depth" is how many messages from the end a note is placed. Lower means the AI pays more attention to it.
@@ -65,6 +84,7 @@ export const NOTES = [
     { id: 'skip', idea: 'skip', label: 'Time skip', about: 'How much time the group skipped, sent once with the next reply.', depth: 0, write: skipNote },
     { id: 'split', idea: 'split', label: 'Split party', about: 'That the two groups meet again, sent once with the next reply.', depth: 0, write: splitNote },
     { id: 'fight', label: 'Last fight', about: 'How a fight ended, sent once with the next reply.', depth: 0, write: fightNote },
+    { id: 'yours', idea: 'ownvoice', label: 'Don\'t speak for me', about: 'The strict rule that the AI never speaks, acts or thinks for a player, sent last with every reply.', depth: 0, write: ownVoiceNote },
 ];
 
 // Returns the notes that would be sent right now, including empty ones, so the host can see what is missing and why.
