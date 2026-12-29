@@ -41,6 +41,21 @@ export function closeNow(root) {
     root.dispatchEvent(new Event('close'));
 }
 
+// How many characters still fit, shown once a text gets close to its limit.
+export function countLeft(input) {
+    const node = el('span', 'rr-count');
+    const update = () => {
+        const left = input.maxLength - input.value.length;
+        node.hidden = left > 100;
+        node.textContent = left;
+        node.title = `${left} characters left`;
+    };
+    input.addEventListener('input', update);
+    input.form?.addEventListener('submit', () => setTimeout(update));
+    update();
+    return node;
+}
+
 // A small window on top of the screen "root".
 export function dialog(root, title, ...children) {
     const box = el('dialog', 'rr-picker');

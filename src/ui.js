@@ -1,7 +1,7 @@
-import { button, dialog, el, icon, portrait } from './dom.js';
+import { button, countLeft, dialog, el, icon, portrait } from './dom.js';
 import { openRoll, playRoll, rollBadge } from './dice.js';
 import { askKick, copyCode, openInvite, requestRows } from './door.js';
-import { fullPicture, getCards, getPersona, getPersonaDescription, getPersonas, inApp, setPersona } from './host.js';
+import { fullPicture, getCards, getPersona, getPersonaDescription, getPersonas, inApp, keepPersona, readPersonaKey, setPersona } from './host.js';
 import { isOn } from './ideas.js';
 import { createOptions } from './options.js';
 import { createRoom, enterRoom, MAX_SAY, MAX_SEATS } from './room.js';
@@ -33,7 +33,7 @@ function seat(player, { youId, onKick, rolls, onFear, onPersona }) {
                 el('strong', '', player.name),
                 el('em', '', player.id === youId ? 'You' : player.host ? 'Host' : 'Player'),
                 el('span', 'rr-status', icon(statusIcon), statusText)),
-            ...(rolls ? [rollBadge(player, { isYou: player.id === youId, ...rolls })] : []),
+            ...(rolls ? rollBadge(player, { isYou: player.id === youId, ...rolls }) : []),
             ...(onFear ? [fearBadge(player, { isYou: player.id === youId, onAsk: () => onFear(player) })] : [])),
     );
     if (player.id === youId) node.append(button('rr-persona', 'fa-user-pen', 'Persona', onPersona));
@@ -259,6 +259,7 @@ function showRoom(room) {
     const send = button('rr-icon rr-send', 'fa-paper-plane', 'Send', () => {});
     send.type = 'submit';
     const form = el('form', 'rr-form', input, send);
+    send.before(countLeft(input));
     form.addEventListener('submit', event => {
         event.preventDefault();
         const text = input.value.trim();
@@ -285,7 +286,6 @@ function showRoom(room) {
     });
 
     let forget = () => {};
-    let personaKey = '';
     // Takes this screen away but keeps the room, because the roleplay goes on with it.
     const moveOn = () => {
         forget();
@@ -300,9 +300,10 @@ function showRoom(room) {
         start.disabled = true;
         notify('Opening the chat...');
         try {
+            // Everyone sees this persona in the waiting room and its roll belongs to it, so the chat uses it too.
+            const personaKey = await readPersonaKey();
             await prepareChat(room.state.card.key, { fresh });
-            // Opening a chat can bring back the persona that is locked to it, or the default one.
-            if (personaKey) await setPersona(personaKey);
+            await keepPersona(personaKey);
             if (closing.signal.aborted) return;
             moveOn();
             openChatStory(room);
@@ -340,7 +341,6 @@ function showRoom(room) {
         notify('Changing your persona...');
         try {
             await setPersona(persona.key);
-            personaKey = persona.key;
             if (closing.signal.aborted) return;
             await room.setPersona(persona);
             notify('');

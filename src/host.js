@@ -45,6 +45,21 @@ export async function setPersona(key) {
     if (personaCode.user_avatar !== key) throw new Error('Your persona could not be changed.');
 }
 
+export async function readPersonaKey() {
+    if (!inApp()) return '';
+    personaCode ??= await import('/scripts/personas.js');
+    return personaCode.user_avatar;
+}
+
+// The app picks the persona of a chat a moment after opening it, which would replace this one. Saving it with the chat makes both agree.
+export async function keepPersona(key) {
+    const ctx = context();
+    if (!ctx || !key) return;
+    ctx.chatMetadata.persona = key;
+    await (ctx.saveMetadata ?? ctx.saveChat)();
+    await setPersona(key);
+}
+
 // The app shows small copies of its pictures. This turns the address of one into that of the original.
 export function fullPicture(src) {
     const match = /\/thumbnail\?(.*)$/.exec(src ?? '');

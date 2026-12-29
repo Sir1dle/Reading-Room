@@ -233,6 +233,9 @@
 #reading_room .rr-tier-z { --rr-tier: #ff5f7e; }
 #reading_room .rr-seat .rr-tier { max-width: 100%; margin-top: 0.45rem; padding: 0.2rem 0.8rem; border: 1px solid var(--rr-tier, var(--rr-gold)); border-radius: 6px; color: var(--rr-tier, #f0d6a4); background: #1d1612; font-size: 0.92rem; line-height: 1.2; }
 #reading_room .rr-seat .rr-tier i { color: inherit; }
+@media (min-width: 1001px) {
+    #reading_room .rr-seat .rr-tier { min-height: 34px; margin-top: 0.3rem; padding: 0.15rem 0.6rem; font-size: 0.88rem; }
+}
 #reading_room .rr-seat .rr-tier:hover { background: #33241a; }
 #reading_room .rr-seat .rr-tier-roll { border-color: #f0d29c; color: #21170b; background: #d3a967; font-weight: 700; }
 #reading_room .rr-seat .rr-tier-roll:hover { background: #e6bf80; }
@@ -361,6 +364,8 @@
 #reading_room .rr-messages p + p { margin-top: 0.3rem; }
 #reading_room .rr-messages strong { color: var(--rr-gold); }
 #reading_room .rr-form { display: flex; flex: none; gap: 0.6rem; margin: 0.6rem 0 0; }
+:is(#reading_combat, #reading_classic, #reading_room) .rr-count { flex: none; align-self: center; font-size: 0.85rem; opacity: 0.75; }
+:is(#reading_combat, #reading_classic, #reading_room) .rr-count[hidden] { display: none; }
 
 #reading_room .rr-icon { flex: 0 0 44px; width: 44px; padding: 0; border: 1px solid var(--rr-line); border-radius: 6px; background: #1c1a15; }
 #reading_room .rr-icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

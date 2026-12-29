@@ -1,7 +1,8 @@
 // The party chat shown during a fight. It is only for players and is never sent to the AI.
-import { button, el } from '../dom.js';
+import { button, countLeft, el } from '../dom.js';
 
 const MAX_MESSAGES = 200;
+export const MAX_WORDS = 1000;
 const TOAST_MS = 4500;
 
 // Holds the messages. Friends' messages arrive through "add".
@@ -9,7 +10,7 @@ export function createTalk(youId) {
     const messages = [];
     const listeners = new Set();
     function add(playerId, value) {
-        const text = String(value).trim().slice(0, 300);
+        const text = String(value).trim().slice(0, MAX_WORDS);
         if (!text) return;
         const message = { playerId, text };
         messages.push(message);
@@ -53,7 +54,7 @@ export function createChat(root, { talk, players, people = players, youId }, { b
     list.setAttribute('role', 'log');
     list.setAttribute('aria-label', 'Party chat messages');
     const input = el('input');
-    input.maxLength = 300;
+    input.maxLength = MAX_WORDS;
     input.placeholder = 'Plan with your party...';
     input.autocomplete = 'off';
     input.enterKeyHint = 'send';
@@ -61,6 +62,7 @@ export function createChat(root, { talk, players, people = players, youId }, { b
     const send = button('rk-send', 'fa-paper-plane', 'Send', () => {});
     send.type = 'submit';
     const form = el('form', 'rk-form', input, send);
+    send.before(countLeft(input));
     const panel = el('section', 'rk-chat',
         el('header', '', el('h2', '', 'Party chat'), button('rk-close', 'fa-xmark', 'Close chat', () => close())), list, form);
     panel.setAttribute('aria-label', 'Party chat');

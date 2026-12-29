@@ -1,6 +1,6 @@
 // Shares a running story with friends. The host's story is the real one: friends get what they may see, and ask for the rest.
 import { getBackground } from '../backgrounds.js';
-import { createTalk } from '../combat/chat.js';
+import { createTalk, MAX_WORDS } from '../combat/chat.js';
 import { createGuest } from '../combat/guest.js';
 import { readTables } from '../games/games.js';
 import { ART, cleanArt, cleanHTML, cleanPicture, cleanText, cleanWords, packPicture } from '../net/clean.js';
@@ -200,7 +200,7 @@ export function shareStory({ story, room, key, talk }) {
             const own = known?.player && known.raw.length < MAX_POST;
             if (wish?.kind !== 'edit' || own) story.change(who.id, { kind: wish?.kind, id: wish?.id, step: wish?.step, text: cleanWords(wish?.text, MAX_POST) });
         } else if (message?.kind === 'talk') {
-            talk.add(who.id, cleanText(message.text, 300));
+            talk.add(who.id, cleanText(message.text, MAX_WORDS));
         } else if (message?.kind === 'fight') {
             hearFight?.(who, message.value);
         }
@@ -382,7 +382,7 @@ export function createRemoteStory(room) {
         split(value) { split = { on: value?.on === true, view: cleanSplit(value?.view) }; },
         own(value) { own = { asksEntrance: value?.asksEntrance === true, whispers: cleanWhispers(value?.whispers), asksFear: value?.asksFear === true, scares: whole(value?.scares, 0, 99999, 0), ...cleanOwnFarewell(value) }; },
         background(value) { background = cleanPicture(value); },
-        talk(value) { talk.add(cleanText(value?.playerId, 40), cleanText(value?.text, 300)); },
+        talk(value) { talk.add(cleanText(value?.playerId, 40), cleanText(value?.text, MAX_WORDS)); },
         posted(value) {
             if (posting?.n !== value?.n) return;
             posting.resolve(value.done === true);
