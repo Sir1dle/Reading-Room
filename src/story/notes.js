@@ -8,6 +8,7 @@ import { pastNote } from './past.js';
 import { pathNote } from './paths.js';
 import { phobiaNote } from './phobia.js';
 import { REALM_NOTES } from './realm.js';
+import { repeatNote } from './repeats.js';
 import { secretsNote } from './secrets.js';
 import { skipNote } from './skip.js';
 import { driven, rollOf, SELF_NOTES } from './self.js';
@@ -85,6 +86,7 @@ export const NOTES = [
     { id: 'skip', idea: 'skip', label: 'Time skip', about: 'How much time the group skipped, sent once with the next reply.', depth: 0, write: skipNote },
     { id: 'split', idea: 'split', label: 'Split party', about: 'That the two groups meet again, sent once with the next reply.', depth: 0, write: splitNote },
     { id: 'fight', label: 'Last fight', about: 'How a fight ended, sent once with the next reply.', depth: 0, write: fightNote },
+    { id: 'repeats', idea: 'repeats', label: 'No repeats', about: 'The phrases the AI used too often lately. Empty while there are none.', depth: 0, write: repeatNote },
     { id: 'thinking', idea: 'thinking', label: 'Keep thinking hidden', about: 'Asks the AI to think only inside the thinking tag, and to mark where the reply begins.', depth: 0, write: thinkingNote },
     { id: 'yours', idea: 'ownvoice', label: 'Don\'t speak for me', about: 'The strict rule that the AI never speaks, acts or thinks for a player, sent last with every reply.', depth: 0, write: ownVoiceNote },
 ];

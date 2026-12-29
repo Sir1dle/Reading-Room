@@ -15,6 +15,7 @@ const SESSIONS = 'readingRoomSessions';
 const WILLS = 'readingRoomWills';
 const WHISPERS = 'readingRoomWhispers';
 const PAST = 'readingRoomPast';
+const QUOTES = 'readingRoomQuotes';
 const SPLIT = 'readingRoomSplit';
 const NOTE_IN_CHAT = 1;
 const USER_INPUT = 1;
@@ -190,6 +191,7 @@ export function createAppChat() {
         wills: keptAs(WILLS, openId),
         whispers: keptAs(WHISPERS, openId),
         past: keptAs(PAST, openId),
+        quotes: keptAs(QUOTES, openId),
         // The scenes of a party that is split up. They stay out of the chat until everyone is back, so the app cannot write them itself.
         apart: {
             ...keptAs(SPLIT, openId),

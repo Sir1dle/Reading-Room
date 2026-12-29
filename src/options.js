@@ -65,20 +65,49 @@ function apiFields([job, label, note]) {
     return node;
 }
 
+const TYPING_MS = 1200;
+
 function modelControl() {
     const { value, options, typed, locked } = getModels();
-    if (!typed && !locked) return select('AI model', value, options, setModel);
+    const status = el('p', 'rr-hint');
+    status.setAttribute('role', 'status');
+    async function connect(name) {
+        status.textContent = `Connecting to ${name}...`;
+        const done = await setModel(name);
+        if (done === null) {
+            if (status.textContent.startsWith('Connecting')) status.textContent = '';
+            return;
+        }
+        status.textContent = done ? `Connected. Your app now uses ${name}.` : `${name} is saved, but your app could not connect. Check the name, the key and the address in the app's API settings.`;
+    }
+    if (!typed && !locked) return el('div', '', select('AI model', value, options, connect), status);
     const input = el('input');
     input.value = value;
     input.disabled = Boolean(locked);
     input.setAttribute('aria-label', 'AI model');
     if (locked) input.title = 'Change this one in the app\'s own API settings.';
-    input.addEventListener('change', () => setModel(input.value.trim()));
-    if (!options.length) return input;
+    let used = value;
+    let timer = 0;
+    const use = () => {
+        clearTimeout(timer);
+        const name = input.value.trim();
+        if (!name || name === used) return;
+        used = name;
+        connect(name);
+    };
+    // The name is kept with every letter, so closing this window right after typing does not lose it.
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        used = '';
+        setModel(input.value.trim(), { connect: false });
+        timer = setTimeout(use, TYPING_MS);
+    });
+    input.addEventListener('change', use);
+    if (!options.length) return el('div', '', input, status);
     const names = el('datalist', '', ...options.map(option => new Option(option.label, option.value)));
     names.id = 'reading_room_models';
     input.setAttribute('list', names.id);
-    return el('div', '', input, names);
+    return el('div', '', input, names, status);
 }
 
 function setupTab({ cardKey, notify }) {
@@ -251,7 +280,7 @@ function musicTab({ notify, signal }) {
     function drawSongs() {
         songs.replaceChildren(
             songRow('story', 'Roleplay', 'No song yet'),
-            songRow('boss', 'Boss fight', music.findBoss ? 'The AI looks for the boss\'s own theme' : 'You will be asked before each boss fight'),
+            songRow('boss', 'Boss fight', music.findBoss ? 'The AI looks up who the boss is and finds their theme' : 'You will be asked before each boss fight'),
         );
     }
 

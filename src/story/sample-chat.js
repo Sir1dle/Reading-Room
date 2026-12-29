@@ -232,6 +232,7 @@ function createSampleChat() {
         wills: kept(),
         whispers: kept(),
         past: kept(),
+        quotes: kept(),
         apart: {
             ...kept(),
             world: async () => 'The King: a lonely ruler who plays cards against himself.',

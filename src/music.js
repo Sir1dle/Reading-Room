@@ -167,7 +167,7 @@ export async function readTrack(link) {
 }
 
 // The AI proposes links and SoundCloud confirms them, so songs that do not exist never show up.
-async function findTracks(request) {
+export async function findTracks(request) {
     const reply = await askAI('music', `Find songs on SoundCloud.
 Reply with one JSON object and nothing else. Format: {"tracks":["https://soundcloud.com/artist/song"]}
 Search the web if you can. Give up to ${MAX_RESULTS} links to single songs, best match first. Only give links you have seen or are sure exist. If there are none, return an empty list.
@@ -181,10 +181,5 @@ ${request}
 }
 
 export const searchTracks = query => findTracks(text(query, 200));
-
-export async function findTheme({ name, world }) {
-    const [track] = await findTracks(`The theme music of "${text(name, 60)}"${world ? ` from ${text(world, 60)}` : ''}, for when players fight them. Only songs made for this exact character count, including covers and remixes of their theme.`);
-    return track ?? null;
-}
 
 export const searchPage = query => `https://soundcloud.com/search/sounds?${new URLSearchParams({ q: query })}`;

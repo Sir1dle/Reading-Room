@@ -15,7 +15,7 @@ const MAX_HELD = 200;
 export const MAX_SEATS = 5;
 export const MAX_SAY = 1000;
 // Goes up when friends need the new version to see everything.
-const VERSION = 2;
+const VERSION = 3;
 
 function createCode() {
     const bytes = crypto.getRandomValues(new Uint8Array(8));

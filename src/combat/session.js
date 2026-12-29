@@ -83,7 +83,7 @@ export function chatFight({ id: mode, scan }, { records = () => '', book = [], t
         },
         async update(state, facts) {
             const update = scan.readUpdate(await askAI('fight', scan.updatePrompt(state, facts, world, source) + traitRules(mods) + mods.map(mod => mod.wants?.() ?? '').join('')), mods);
-            return { ...update, joins: await withPictures(update.joins) };
+            return { ...update, joins: await withPictures(update.joins, state.enemies) };
         },
         async judge(player, action, state) {
             return scan.readJudgement(await askAI('fight', scan.judgePrompt(player, action, state, world)));

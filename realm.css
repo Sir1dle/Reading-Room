@@ -32,6 +32,15 @@
 #reading_room .rw-row { display: flex; flex-direction: column; gap: 0.3rem; padding-bottom: 1rem; border-bottom: 1px solid #554832; }
 #reading_room .rw-row:last-child { border-bottom: 0; }
 #reading_room .rw-row strong { font-weight: 600; }
+#reading_room .rw-quote { margin: 0; }
+#reading_room .rw-quote > i { color: #c79a55; }
+#reading_room .rw-quote blockquote { margin: 0; font-size: 1.15rem; font-style: italic; line-height: 1.6; overflow-wrap: anywhere; }
+#reading_room .rw-quote figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; min-height: 44px; }
+#reading_room .rw-quote figcaption .rr-icon { margin-left: auto; }
+#reading_room .rw-pick { display: flex; flex-direction: column; gap: 0.35rem; max-height: 45dvh; margin: 0.6rem 0; overflow-y: auto; }
+#reading_room .rw-pickline { flex: none; min-height: 44px; padding: 0.5rem 0.8rem; border: 1px solid rgba(160, 124, 72, 0.35); border-radius: 6px; background: none; text-align: left; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+#reading_room .rw-pickline[aria-pressed="true"] { border-color: #d8ab62; background: rgba(199, 154, 85, 0.22); }
+#reading_room .rw-said { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.8rem; }
 #reading_room .rw-over { opacity: 0.72; }
 #reading_room .rw-lie { font-size: 1.1rem; font-style: italic; }
 

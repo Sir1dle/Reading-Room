@@ -10,7 +10,7 @@ export function createPhases({ screen, cast, isThemed, world, signal }) {
     async function changePicture(state, enemy, { form, picture }) {
         const look = picture ?? (enemy.picture?.from ? { ...enemy.picture, canon: true, wears: [] } : null);
         if (!look) return;
-        const found = await findPicture(enemy.name, { ...look, form: look.form || form });
+        const found = await findPicture(enemy.name, { ...look, own: Boolean(look.own || enemy.picture?.own), other: enemy.picture?.other, form: look.form || form });
         if (!found || signal.aborted || found.src === enemy.avatar || !state.enemies.includes(enemy)) return;
         Object.assign(enemy, { avatar: found.src, art: found.art, artist: found.artist, artPage: found.page });
         screen.repaint(enemy);
@@ -20,7 +20,7 @@ export function createPhases({ screen, cast, isThemed, world, signal }) {
 
     async function changeMusic(state, enemy, { form }) {
         if (!isThemed()) return;
-        const track = await phaseTheme({ name: enemy.name, form, world });
+        const track = await phaseTheme({ name: enemy.name, form, from: enemy.picture?.from, world });
         if (!track || signal.aborted || state.outcome || !isThemed()) return;
         playTrack(track);
         cast.track(track);

@@ -12,7 +12,9 @@ import { writeNotes } from './notes.js';
 import { createPast, MAX_TOPIC, pastMessage } from './past.js';
 import { OWN_WAY, pathVote } from './paths.js';
 import { answerFear, scaredNow } from './phobia.js';
+import { createQuotes } from './quotes.js';
 import { realmNews, shownRealm } from './realm.js';
+import { repeatsIn } from './repeats.js';
 import { newSecrets } from './secrets.js';
 import { applyDeeds, countedDeeds, driven, fightDeeds, planDeed, selfNews } from './self.js';
 import { createSkip, skipMessage } from './skip.js';
@@ -57,6 +59,7 @@ export function createStory({ players, youId, chat, world = null }) {
     // Asking for a flashback, which only the one who was asked answers, and the flashback itself.
     const recalls = createVotes(players, { isOut });
     const past = createPast({ players, store: chat.past, onChange: () => { emit(); replyIfReady(); }, onDone: remember });
+    const quotes = createQuotes({ players, store: chat.quotes, messages: () => chat.messages(), onChange: () => emit() });
     // The flashbacks the next reply hears about for the first time, and those of the last one.
     let recalled = [];
     let toldRecall = [];
@@ -127,7 +130,7 @@ export function createStory({ players, youId, chat, world = null }) {
         past: () => (isOn('summary') ? summary.text() : ''),
         canRun: () => !closed && Boolean(chat.sessions) && turns.state.phase === 'writing' && !state.fighting && !skip.view() && !past.view() && !split.isRunning(),
     });
-    const facts = tracker => ({ letters: settings.stats ? wills.opened(tracker) : [], session: wrap.latest(), summary: isOn('summary') ? summary.text() : '', players, book: fullBook(), hostName: host.name, posted: turns.state.posted, tracker: settings.stats ? tracker : null, fightResult: state.fightResult, decision: state.decision, skip: skipped, whispers: whispers.told(), past: past.all(), recalled, reunited, arrivals: arrivals.list() });
+    const facts = tracker => ({ letters: settings.stats ? wills.opened(tracker) : [], session: wrap.latest(), summary: isOn('summary') ? summary.text() : '', players, book: fullBook(), hostName: host.name, posted: turns.state.posted, tracker: settings.stats ? tracker : null, fightResult: state.fightResult, decision: state.decision, skip: skipped, whispers: whispers.told(), past: past.all(), recalled, reunited, arrivals: arrivals.list(), repeats: isOn('repeats') ? repeatsIn(chat.messages()) : [] });
     // The stats with everything that happened since the last reply.
     function current() { return settings.stats ? applyDeeds(state.tracker, deeds) : null; }
     const notes = () => writeNotes(facts(current()), settings.notesOff);
@@ -603,6 +606,8 @@ export function createStory({ players, youId, chat, world = null }) {
         hasPast: () => isOn('flashbacks') && past.canPlay(),
         past: () => past.view(),
         // "wish" is { do, to, text, n }.
+        // A player pins a line to the quote wall or takes one down.
+        quote: (id, wish) => quotes.wish(id, wish),
         recall(id, wish) {
             if (!isOn('flashbacks')) return;
             if (wish.do === 'ask') askPast(id, wish.to, wish.text);
@@ -678,7 +683,7 @@ export function createStory({ players, youId, chat, world = null }) {
         hasCodex: () => isOn('codex') && settings.stats,
         codex: () => shownBook(fullBook()),
         // What the world remembers of the party, one part for each idea that is on.
-        realm: () => [...(settings.stats ? [...shownRealm(current()), ...wills.page(current())] : []), ...past.page(), ...wrap.book()],
+        realm: () => [...(settings.stats ? [...shownRealm(current()), ...wills.page(current())] : []), ...past.page(), ...quotes.page(), ...wrap.book()],
         isDead,
         // The letter others only read once this player's character is dead.
         writeWill(id, letter) {

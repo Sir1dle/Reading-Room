@@ -224,12 +224,20 @@ export const IDEAS = [
         about: 'When a session ends, everyone writes one line about it. Together they become a book you can read again under World.',
     },
     {
+        id: 'quotes', group: 'With friends', name: 'Quote wall',
+        about: 'Everyone can pin the funniest or best lines with the pin on a message, and read them together under World. The wall stays with the chat. Whoever pinned a line can take it down, and so can the host. Nothing of it goes to the AI.',
+    },
+    {
         id: 'summary', group: 'Tools', name: 'Summary',
         about: 'The AI sums up older messages, so the story does not forget them in a long chat. A long chat takes several AI requests to catch up. The host can read and correct it under Options, Story. Its own API key, base URL and model are under Setup.',
     },
     {
         id: 'ownvoice', group: 'Tools', name: 'Don\'t speak for me',
         about: 'A strict rule goes out last with every reply, also when you play alone: the AI may not write what a player says, does, thinks, feels or decides. It stops and waits when it is a player\'s turn to act.',
+    },
+    {
+        id: 'repeats', group: 'Tools', name: 'No repeats',
+        about: 'Finds phrases the AI keeps using in its latest replies, like "a breath they didn\'t know they were holding", and tells it to stop. It needs no extra AI request. The host can read the current list under Options.',
     },
     {
         id: 'thinking', group: 'Tools', name: 'Keep thinking hidden',

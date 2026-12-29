@@ -200,9 +200,36 @@ export function getModels() {
     return { value: box.value || ctx.getChatCompletionModel?.() || '', options, typed, locked: Boolean(box.readOnly || box.disabled) };
 }
 
-export function setModel(value) {
+const CONNECT_STEP_MS = 500;
+const CONNECT_STEPS = 30;
+let connecting = 0;
+
+function writeModel(box, value) {
+    // The app copies the list next to this box into it when it connects, which would bring the old model back.
+    const known = box.id === 'custom_model_id' && document.querySelector('#model_custom_select');
+    if (known) known.value = [...known.options].some(option => option.value === value) ? value : '';
+    change(box, value, box.tagName === 'SELECT' ? 'change' : 'input');
+}
+
+// Returns whether the app is connected with this model, or null when another change came in between.
+export async function setModel(value, { connect = true } = {}) {
     const box = modelBox();
-    if (box && value) change(box, value, box.tagName === 'SELECT' ? 'change' : 'input');
+    if (!box || !value) return null;
+    const turn = ++connecting;
+    writeModel(box, value);
+    const isOnline = () => (context().onlineStatus ?? 'no_connection') !== 'no_connection';
+    const plug = document.querySelector('#api_button_openai');
+    if (!connect || !plug) return null;
+    // The app only connects by itself when a model is picked from a list while it is online.
+    if (box.tagName === 'SELECT' && isOnline()) return true;
+    plug.click();
+    for (let step = 0; step < CONNECT_STEPS; step++) {
+        await new Promise(resolve => setTimeout(resolve, CONNECT_STEP_MS));
+        if (turn !== connecting || modelBox() !== box) return null;
+        if (box.value !== value) writeModel(box, value);
+        if (step > 0 && !plug.classList.contains('disabled') && isOnline()) return true;
+    }
+    return false;
 }
 
 export function getPresets() {

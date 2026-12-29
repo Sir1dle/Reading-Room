@@ -2,6 +2,7 @@
 import { button, dialog, el, icon, portrait } from '../dom.js';
 import { drawFarewell } from './farewell-ui.js';
 import { drawPast } from './past-ui.js';
+import { drawQuotes } from './quotes-ui.js';
 import { MIDNIGHT, standingOf } from './realm.js';
 import { drawSelf, SELF_PAGES } from './self-ui.js';
 import { FREE_AT, juryMood, TRIAL_ROUNDS } from './trial.js';
@@ -19,6 +20,7 @@ const PAGES = {
     ...SELF_PAGES,
     farewell: ['fa-envelope', 'Farewell', ''],
     past: ['fa-clock-rotate-left', 'Shared past', 'No scene from the past was played yet. Two of you can start one with Flashback.'],
+    quotes: ['fa-quote-left', 'Quote wall', 'Nothing is on the wall yet. Use the pin on a message to put a line up.'],
     lives: ['fa-user-clock', 'While you were away', 'You have not met anyone again yet.'],
     news: ['fa-newspaper', 'World news', 'Nothing was printed yet. The first paper comes when you end a session.'],
     episode: ['fa-clapperboard', 'Episodes', 'No episode has ended yet. It happens when you end a session.'],
@@ -57,7 +59,7 @@ function juryMeter(meter) {
     return node;
 }
 
-export function createRealm({ parent, faceOf, youName = '', isHost = false, act = () => {}, onLetter = () => {}, onForget = () => {} }) {
+export function createRealm({ parent, faceOf, youName = '', isHost = false, act = () => {}, onLetter = () => {}, onForget = () => {}, onUnpin = () => {} }) {
     let parts = [];
     let page = '';
     let shown = '';
@@ -75,7 +77,17 @@ export function createRealm({ parent, faceOf, youName = '', isHost = false, act 
         ask.addEventListener('close', event => event.stopPropagation());
     }
 
+    function askUnpin(n) {
+        const ask = dialog(box, 'Take this quote down?', el('p', '', 'It leaves the wall for everyone. The message in the chat stays.'), el('div', 'rs-choices',
+            button('rr-button rr-primary', 'fa-trash', 'Take it down', () => {
+                ask.close();
+                onUnpin(n);
+            }), button('rr-button', 'fa-xmark', 'Keep it', () => ask.close())));
+        ask.addEventListener('close', event => event.stopPropagation());
+    }
+
     const DRAW = {
+        quotes: quotes => drawQuotes(quotes, { canRemove: ({ by }) => isHost || by.trim().toLowerCase() === youName.trim().toLowerCase(), onRemove: askUnpin }),
         past: memories => drawPast(memories, { canForget: ({ who }) => isHost || who.includes(youName), onForget: askForget }),
         ...drawSelf({ youName, act }),
         farewell: value => drawFarewell(value, { youName, act, onLetter }),

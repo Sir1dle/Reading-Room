@@ -5,6 +5,7 @@ import { list, text, whole } from '../reply.js';
 import { cleanPast } from './past.js';
 import { extra, nextNumber, playerIn, rows, same, whoIn, words } from './record.js';
 import { cleanFarewell } from './farewell.js';
+import { cleanQuotes } from './quotes.js';
 import { CLEAN_SELF, SHOWN_SELF } from './self.js';
 import { cleanTrial, isAcquitted, shownTrial, trialExtra, TRIAL_NOTE, trialNews } from './trial.js';
 import { CLEAN_BOOK } from './wrap.js';
@@ -324,6 +325,7 @@ const CLEAN = {
     ...CLEAN_SELF,
     farewell: cleanFarewell,
     past: cleanPast,
+    quotes: cleanQuotes,
     trials: cleanTrial,
     doom: raw => (raw && text(raw.name, 60) ? { name: text(raw.name, 60), about: text(raw.about, 200), hour: whole(raw.hour, 0, MIDNIGHT, 0), why: text(raw.why, 160), struck: raw.struck === true } : null),
     titles: raw => rows(raw, MAX_TITLES, item => ({ who: text(item.who, 80), name: text(item.name, 40), why: text(item.why, 160) })),

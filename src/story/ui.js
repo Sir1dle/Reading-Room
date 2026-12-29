@@ -26,6 +26,7 @@ import { findLine } from '../wiki.js';
 import { createDossier, vital } from './dossier.js';
 import { createFarewell, openLetter } from './farewell-ui.js';
 import { createPastView } from './past-ui.js';
+import { openPin } from './quotes-ui.js';
 import { createRealm } from './realm-ui.js';
 import { createPhobia } from './phobia-ui.js';
 import { fightDeeds } from './self.js';
@@ -119,13 +120,17 @@ export function openStory({ key = '', title, avatar = '', players, youId, chat, 
         box.showModal();
     }
 
-    function messageNode(message) {
-        const version = JSON.stringify([message.text, message.swipe, message.swipes, message.name, mark(message.avatar), story.canAsk()]);
+    // The quote wall, or undefined while the idea is off.
+    const wall = () => story.realm().find(({ id }) => id === 'quotes')?.value;
+
+    function messageNode(message, canPin) {
+        const version = JSON.stringify([message.text, message.swipe, message.swipes, message.name, mark(message.avatar), story.canAsk(), canPin]);
         const known = cache.get(message.id);
         if (known?.version === version) return known.node;
         const text = el('div', 'rs-text');
         text.innerHTML = message.html();
         const tools = [];
+        if (canPin) tools.push(button('rr-icon rs-delete', 'fa-thumbtack', 'Pin a quote', () => openPin(root, { message, wall: wall() ?? [], onPin: wish => story.quote(youId, wish) })));
         // A friend only has the first part of a very long message, so they cannot change it.
         if (story.canAsk() && (isHost || (message.player && message.raw.length < 8000))) tools.push(button('rr-icon rs-delete', 'fa-pen', 'Change this message', () => askEdit(message)));
         if (isHost || story.canAsk()) tools.push(button('rr-icon rs-delete', 'fa-trash', 'Delete this message', () => askDelete(message)));
@@ -166,12 +171,13 @@ export function openStory({ key = '', title, avatar = '', players, youId, chat, 
             shownFace = face;
             live.firstChild.replaceWith(portrait('rs-face', title, cardPicture()));
         }
+        const canPin = Boolean(wall());
         const loading = story.isLoaded?.() === false;
-        const shape = JSON.stringify([writing, loading, story.canAsk(), messages.map(message => [message.id, message.text, message.swipe, message.swipes, mark(message.avatar)])]);
+        const shape = JSON.stringify([writing, loading, story.canAsk(), canPin, messages.map(message => [message.id, message.text, message.swipe, message.swipes, mark(message.avatar)])]);
         if (shape !== shownList) {
             const atEnd = !shownList || list.scrollHeight - list.scrollTop - list.clientHeight < 80;
             shownList = shape;
-            const nodes = messages.map(messageNode);
+            const nodes = messages.map(message => messageNode(message, canPin));
             const last = messages.at(-1);
             if (!writing) nodes.push(live);
             else if ((isHost || story.canAsk()) && last && !last.player) nodes.push(replyTools(last));
@@ -524,7 +530,7 @@ export function openStory({ key = '', title, avatar = '', players, youId, chat, 
     }
 
     const faceOf = name => fullPicture(playerOf(name)?.avatar);
-    const realm = createRealm({ parent: root, faceOf, youName: players.find(player => player.id === youId)?.name ?? '', isHost, act: wish => story.act(youId, wish), onLetter: writeLetter, onForget: n => story.recall(youId, { do: 'forget', n }) });
+    const realm = createRealm({ parent: root, faceOf, youName: players.find(player => player.id === youId)?.name ?? '', isHost, act: wish => story.act(youId, wish), onLetter: writeLetter, onForget: n => story.recall(youId, { do: 'forget', n }), onUnpin: n => story.quote(youId, { do: 'remove', n }) });
     function writeLetter() { openLetter(root, { text: story.own()?.letter ?? '', onSave: letter => story.writeWill(youId, letter) }); }
     const farewellPart = () => story.realm().find(({ id }) => id === 'farewell')?.value ?? null;
     const wrapWindow = createWrapWindow({

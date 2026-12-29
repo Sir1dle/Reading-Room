@@ -12,6 +12,7 @@ import { MAX_ENTRANCE } from './arrival.js';
 import { cleanEntry, MAX_ENTRIES } from './codex.js';
 import { cleanOwnFarewell, MAX_WILL } from './farewell.js';
 import { cleanScene, readPastWish } from './past.js';
+import { readQuoteWish } from './quotes.js';
 import { cleanRealm } from './realm.js';
 import { cleanSkip, MAX_TOLD, readSkipWish } from './skip.js';
 import { cleanApart, cleanSplit, readSplitWish } from './split.js';
@@ -176,6 +177,8 @@ export function shareStory({ story, room, key, talk }) {
             story.skip(who.id, { ...readSkipWish(message.value), text: cleanWords(message.value?.text, MAX_TOLD) });
         } else if (message?.kind === 'past') {
             story.recall(who.id, readPastWish(message.value));
+        } else if (message?.kind === 'quote') {
+            story.quote(who.id, readQuoteWish(message.value));
         } else if (message?.kind === 'split') {
             story.part(who.id, readSplitWish(message.value));
         } else if (message?.kind === 'whisper') {
@@ -489,6 +492,7 @@ export function createRemoteStory(room) {
         hasPast: () => past.on,
         past: () => past.view,
         recall: (id, value) => room.sendStory({ kind: 'past', value }),
+        quote: (id, value) => room.sendStory({ kind: 'quote', value }),
         hasSplit: () => split.on,
         split: () => split.view && { ...split.view, lines: split.view.lines.map(n => apart.get(n)).filter(Boolean) },
         part: (id, value) => room.sendStory({ kind: 'split', value }),

@@ -301,9 +301,12 @@ export async function findPicture(name, look) {
     if (chosen !== undefined) return chosen ? plain(chosen) : null;
     if (samples.has(key)) return samples.get(key);
     const kind = kindOfCard();
-    if (kind !== 'world') {
+    if (kind !== 'world' && look?.other) {
+        const card = findAvatar(name, { exact: true });
+        if (card && card !== getOpenAvatar()) return ofCard(card);
+    } else if (kind !== 'world') {
         // The AI may use another name for the card's character than the card does.
-        const own = (kind === 'character' && look?.own && getOpenAvatar()) || findAvatar(name);
+        const own = (look?.own && getOpenAvatar()) || findAvatar(name);
         if (own) return ofCard(own);
     }
     const known = found.get(key);
@@ -338,9 +341,20 @@ export function whenPainted({ name, avatar, side, kind }, callback) {
 
 const patience = () => new Promise(resolve => setTimeout(resolve, canPaint() ? PAINT_WAIT_MS : WAIT_MS, null));
 
+// In a fight on a card about one character, only that character looks like the card. The AI sometimes marks others too, or an NPC has a similar name.
+function markCard(enemies, present) {
+    if (kindOfCard() === 'world') return enemies;
+    const card = getOpenAvatar();
+    const isCard = [({ name }) => findAvatar(name, { exact: true }) === card, ({ picture }) => picture?.own, ({ name }) => findAvatar(name) === card];
+    if (!card) return enemies;
+    const owner = present.some(enemy => enemy.picture?.own) ? null : isCard.map(test => enemies.find(test)).find(Boolean);
+    return enemies.map(enemy => ({ ...enemy, picture: { ...enemy.picture, own: enemy === owner, other: enemy !== owner } }));
+}
+
 // Gives every enemy a picture. A fight never waits long for them, and painted ones may arrive during it.
-export async function withPictures(enemies) {
-    return Promise.all(enemies.map(async enemy => {
+// "present" are the enemies who are already in the fight.
+export async function withPictures(enemies, present = []) {
+    return Promise.all(markCard(enemies, present).map(async enemy => {
         const picture = await Promise.race([findPicture(enemy.name, enemy.picture), patience()]);
         return picture ? { ...enemy, avatar: picture.src, art: picture.art, artist: picture.artist, artPage: picture.page } : enemy;
     }));
