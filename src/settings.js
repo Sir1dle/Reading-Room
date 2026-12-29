@@ -12,6 +12,8 @@ const DEFAULTS = {
     animations: {},
     // The phobia each of your own personas has, by name. It never leaves this device except to the host's AI. See story/phobia.js.
     fears: {},
+    // Names of the personas whose phobia was picked at random, so it stays covered on the screen.
+    coveredFears: [],
     // Ids of the ideas that are switched on, and the chosen setting of those that have one. See ideas.js.
     ideas: { on: [], options: {} },
     // Where the adaptive difficulty stands now.

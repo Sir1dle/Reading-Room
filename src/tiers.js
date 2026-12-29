@@ -14,6 +14,8 @@ const SPREAD = 3;
 const WEAKEST = 0.75;
 const STRONGEST = 1.45;
 const Z_FORCE = 2;
+// How often everyone may roll for one card. The last roll counts.
+const MAX_TRIES = 3;
 
 export const STATS = [
     { id: 'strength', name: 'Strength', about: 'damage dealt' },
@@ -42,19 +44,28 @@ export function rollStats(random = Math.random) {
 // Null when this is not a complete roll, such as from a broken save or another version.
 export function readRoll(raw) {
     if (!isTier(raw?.tier) || !STATS.every(({ id }) => isTier(raw.stats?.[id]))) return null;
-    return { tier: raw.tier, stats: Object.fromEntries(STATS.map(({ id }) => [id, raw.stats[id]])) };
+    const tries = clamp(Math.floor(Number(raw.tries)) || 1, 1, MAX_TRIES);
+    return { tier: raw.tier, stats: Object.fromEntries(STATS.map(({ id }) => [id, raw.stats[id]])), tries };
 }
+
+export const triesLeft = roll => MAX_TRIES - (roll?.tries ?? 0);
 
 const rollsOf = card => getSettings().cardRolls[card || 'none'] ??= {};
 // Rolls belong to a character card and a persona name. Null while the idea is off.
 export const getRoll = (name, card = getOpenCard()) => (isOn('tiers') ? readRoll(rollsOf(card)[name]) : null);
 
-// Everyone rolls once for each card, so coming back to a card never gives a second try.
-export function rollFor(name, card = getOpenCard()) {
-    if (!isOn('tiers') || getRoll(name, card)) return getRoll(name, card);
-    rollsOf(card)[name] = rollStats();
+// Tries are counted for each card, so coming back to a card never gives new ones.
+export function rollAgain(name, card = getOpenCard()) {
+    const before = getRoll(name, card);
+    if (!isOn('tiers') || !triesLeft(before)) return before;
+    rollsOf(card)[name] = { ...rollStats(), tries: (before?.tries ?? 0) + 1 };
     saveSettings();
     return getRoll(name, card);
+}
+
+// Rolls only for someone who has nothing yet.
+export function rollFor(name, card = getOpenCard()) {
+    return getRoll(name, card) ?? rollAgain(name, card);
 }
 
 // Z is only ever rolled, so nobody can be raised to it.

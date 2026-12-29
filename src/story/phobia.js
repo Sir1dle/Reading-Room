@@ -16,9 +16,26 @@ export function savedFear(name) {
     const { fears } = getSettings();
     return Object.hasOwn(fears, keyOf(name)) ? fears[keyOf(name)] : '';
 }
-export function keepFear(name, fear) {
-    getSettings().fears[keyOf(name)] = text(fear, MAX_FEAR);
+export const isCovered = name => getSettings().coveredFears.includes(keyOf(name));
+export function keepFear(name, fear, covered = false) {
+    const settings = getSettings();
+    settings.fears[keyOf(name)] = text(fear, MAX_FEAR);
+    settings.coveredFears = settings.coveredFears.filter(key => key !== keyOf(name));
+    if (covered) settings.coveredFears.push(keyOf(name));
     saveSettings();
+}
+
+// Things that can really turn up in a scene, whatever the setting.
+export const FEARS = [
+    'Spiders', 'Snakes', 'Rats', 'Dogs', 'Birds', 'Wasps and bees', 'Moths', 'Worms and maggots', 'Horses', 'Cats',
+    'Deep water', 'Heights', 'Total darkness', 'Being locked in', 'Tight spaces', 'Wide open spaces', 'Being buried alive', 'Fire', 'Thunder and lightning', 'Thick fog',
+    'Blood', 'Needles', 'Sharp blades', 'Corpses', 'Bones and skulls', 'Rotting food', 'Vomit', 'Clusters of small holes',
+    'Clowns', 'Dolls', 'Masks', 'Mirrors', 'Statues that seem to watch', 'Crowds', 'Being stared at', 'Being touched by strangers', 'Being left alone', 'Doctors',
+    'Loud bangs', 'Bells', 'Whispering voices', 'Complete silence', 'Children singing', 'Ghosts', 'Being tied up', 'Drowning', 'Graveyards', 'Old portraits',
+];
+export function randomFear(last = '', random = Math.random) {
+    const left = FEARS.filter(fear => fear !== last);
+    return left[Math.floor(random() * left.length)];
 }
 
 // Others only ever get to know "answered".

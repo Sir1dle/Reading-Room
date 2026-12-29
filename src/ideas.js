@@ -85,7 +85,7 @@ export const IDEAS = [
     },
     {
         id: 'tiers', group: 'Your character', name: 'Stat roll',
-        about: 'Everyone rolls the dice once for each character card, from F- up to SS+, and very rarely Z. Another card means a new roll, and going back to a card brings back the first one. The roll changes how hard you hit, how much you can take, how well you heal and who listens to you.',
+        about: 'Everyone rolls the dice for each character card, from F- up to SS+, and very rarely Z. You get 3 spins for each card and the last one counts. Another card means new spins, and going back to a card brings back what you had. The roll changes how hard you hit, how much you can take, how well you heal and who listens to you.',
     },
     {
         id: 'titles', group: 'Your character', name: 'Titles',
@@ -125,7 +125,7 @@ export const IDEAS = [
     },
     {
         id: 'phobias', group: 'Your character', name: 'Phobias',
-        about: 'Everyone answers in secret whether their character has a phobia. When it shows up, that player\'s screen shakes and they are weaker for a while. Only they are told why. Needs the stats to be on.',
+        about: 'Everyone answers in secret whether their character has a phobia, or spins for a random one that stays covered until they look. When it shows up, that player\'s screen shakes and they are weaker for a while. Only they are told why. Needs the stats to be on.',
     },
     {
         id: 'signature', group: 'Your character', name: 'Signature move',

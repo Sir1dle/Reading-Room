@@ -1,6 +1,6 @@
 // The stat roll on the waiting room screen: the button, the dice, and what everyone got.
 import { button, dialog, el } from './dom.js';
-import { STATS, tierForce, TIERS } from './tiers.js';
+import { STATS, tierForce, TIERS, triesLeft } from './tiers.js';
 
 const SPINS = 16;
 const SPIN_MS = 60;
@@ -20,13 +20,23 @@ function statRows(roll) {
     }));
 }
 
-export function openRoll(root, player) {
-    dialog(root, `${player.name}'s stats`, el('div', `rr-roll ${kind(player.roll.tier)}`,
-        el('div', 'rr-die', el('span', '', player.roll.tier)), statRows(player.roll)));
+// "onAgain" is missing for the rolls of others.
+function againButton(roll, onAgain, close) {
+    const left = triesLeft(roll);
+    if (!onAgain || !left) return [];
+    return [el('p', 'rr-hint', 'A new spin replaces this one, even if it is worse.'), button('rr-button', 'fa-dice-d20', `Spin again (${left} left)`, () => {
+        close();
+        onAgain();
+    })];
+}
+
+export function openRoll(root, player, onAgain = null) {
+    const box = dialog(root, `${player.name}'s stats`, el('div', `rr-roll ${kind(player.roll.tier)}`,
+        el('div', 'rr-die', el('span', '', player.roll.tier)), statRows(player.roll), ...againButton(player.roll, onAgain, () => box.close())));
 }
 
 // The result is already decided when the dice start, so closing the window early changes nothing.
-export function playRoll(root, player) {
+export function playRoll(root, player, onAgain = null) {
     const { roll } = player;
     const face = el('span', '', '?');
     const die = el('div', 'rr-die', face);
@@ -41,7 +51,7 @@ export function playRoll(root, player) {
         die.classList.remove('rr-rolling');
         stage.classList.add('rr-landed', kind(roll.tier));
         box.querySelector('h2').textContent = `${roll.tier} tier`;
-        result.append(statRows(roll), button('rr-button rr-primary', 'fa-check', 'Continue', () => box.close()));
+        result.append(statRows(roll), ...againButton(roll, onAgain, () => box.close()), button('rr-button rr-primary', 'fa-check', 'Continue', () => box.close()));
     };
     const spin = left => {
         if (!left) return land();

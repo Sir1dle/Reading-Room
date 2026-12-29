@@ -1,34 +1,105 @@
 // Phobias on the screen: the question in the waiting room and in the story, and what happens when the fear shows up.
 import { button, dialog, el, icon } from '../dom.js';
-import { keepFear, MAX_FEAR, savedFear } from './phobia.js';
+import { FEARS, isCovered, keepFear, MAX_FEAR, randomFear, savedFear } from './phobia.js';
 
 const SHAKE_MS = 900;
 const TOLD_MS = 6000;
+const SPINS = 14;
+const SPIN_MS = 60;
+const SLOWER_MS = 10;
+
+// A random phobia. Its name is only on the screen while a mouse or finger is on it, or after Enter on a keyboard.
+function createCover(onLand) {
+    const words = el('span');
+    const node = el('button', 'ro-cover', icon('fa-eye-slash'), words);
+    node.type = 'button';
+    let fear = '';
+    let timer = 0;
+    const isSpinning = () => node.classList.contains('ro-spinning');
+    const show = open => {
+        if (isSpinning()) return;
+        node.classList.toggle('ro-open', open);
+        words.textContent = open ? fear : 'Hover or hold here to see it';
+    };
+    const land = () => {
+        node.classList.remove('ro-spinning');
+        show(false);
+        onLand();
+    };
+    const step = left => {
+        if (!left) return land();
+        words.textContent = FEARS[Math.floor(Math.random() * FEARS.length)];
+        timer = setTimeout(() => step(left - 1), SPIN_MS + (SPINS - left) * SLOWER_MS);
+    };
+    node.addEventListener('pointerenter', () => show(true));
+    ['pointerleave', 'pointercancel', 'blur'].forEach(name => node.addEventListener(name, () => show(false)));
+    node.addEventListener('contextmenu', event => event.preventDefault());
+    node.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) show(!node.classList.contains('ro-open'));
+    });
+    const stop = () => {
+        clearTimeout(timer);
+        node.classList.remove('ro-spinning');
+    };
+    const set = value => {
+        stop();
+        fear = value;
+        node.hidden = !fear;
+        show(false);
+    };
+    set('');
+    return {
+        node, set, stop, isSpinning,
+        get fear() { return fear; },
+        spin() {
+            set(randomFear(fear));
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return land();
+            node.classList.add('ro-spinning');
+            step(SPINS);
+        },
+    };
+}
 
 export function askFear(root, { name, onAnswer }) {
     const input = el('input', 'ro-input');
     input.maxLength = MAX_FEAR;
-    input.value = savedFear(name);
+    const covered = isCovered(name);
+    input.value = covered ? '' : savedFear(name);
     input.placeholder = 'Spiders, deep water, being locked in...';
     input.setAttribute('aria-label', 'Your phobia');
-    const answer = fear => {
+    const answer = (fear, hidden = false) => {
         box.close();
-        keepFear(name, fear);
+        keepFear(name, fear, hidden);
         onAnswer(fear);
     };
     const have = button('rr-button rr-primary', 'fa-spider', 'This is my phobia', () => {});
     have.type = 'submit';
-    const check = () => { have.disabled = !input.value.trim(); };
-    input.addEventListener('input', check);
-    const form = el('form', 'ro-form', input, el('div', 'rs-choices', have, button('rr-button', 'fa-ban', 'I have none', () => answer(''))));
+    const check = () => { have.disabled = cover.isSpinning() || !(cover.fear || input.value.trim()); };
+    const cover = createCover(() => check());
+    if (covered) cover.set(savedFear(name));
+    // Typing your own takes the place of a random one.
+    input.addEventListener('input', () => {
+        cover.set('');
+        check();
+    });
+    const form = el('form', 'ro-form', input, cover.node, el('div', 'rs-choices', have, button('rr-button', 'fa-dice', 'Random', () => {
+        input.value = '';
+        cover.spin();
+        check();
+    }), button('rr-button', 'fa-ban', 'I have none', () => answer(''))));
     form.addEventListener('submit', event => {
         event.preventDefault();
-        if (input.value.trim()) answer(input.value.trim());
+        if (have.disabled) return;
+        if (cover.fear) answer(cover.fear, true);
+        else answer(input.value.trim());
     });
     const box = dialog(root, 'Does your character have a phobia?',
         el('p', '', 'The AI may let it show up. Your screen shakes then, and you are weaker for a while. The room never shows it to anyone else, not even to the host.'), form);
+    box.addEventListener('close', cover.stop);
     check();
-    input.focus();
+    if (!covered) input.focus();
 }
 
 // What a seat in the waiting room shows. Others only see whether someone answered, never what.

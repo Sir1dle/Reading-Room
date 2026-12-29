@@ -4,7 +4,7 @@ import { isOn, packIdeas, readIdeas } from './ideas.js';
 import { cleanPicture, cleanText, cleanWords, packPicture } from './net/clean.js';
 import { hostRoom, joinRoom } from './net/connect.js';
 import { answerFear } from './story/phobia.js';
-import { getRoll, readRoll, rollFor } from './tiers.js';
+import { getRoll, readRoll, rollAgain, rollFor, triesLeft } from './tiers.js';
 
 const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const HOST_ID = 'host';
@@ -89,8 +89,8 @@ export function createRoom(persona) {
     showRolls();
 
     function roll(who) {
-        if (!who || !state.card || !isOn('tiers') || rollOf(who)) return;
-        note(`${who.name} rolled ${rollFor(who.name, state.card.key).tier} tier.`);
+        if (!who || !state.card || state.started || !isOn('tiers') || !triesLeft(rollOf(who))) return;
+        note(`${who.name} rolled ${rollAgain(who.name, state.card.key).tier} tier.`);
         update();
     }
 

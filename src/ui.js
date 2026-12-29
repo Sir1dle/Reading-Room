@@ -360,10 +360,10 @@ function showRoom(room) {
     const rolls = {
         onRoll: () => {
             notify('');
-            asked = true;
+            asked = (room.state.players.find(({ id }) => id === room.state.youId)?.roll?.tries ?? 0) + 1;
             room.roll();
         },
-        onShow: player => openRoll(root, player),
+        onShow: player => openRoll(root, player, player.id === room.state.youId && !room.state.started ? rolls.onRoll : null),
     };
     const onFear = ({ name }) => askFear(root, {
         name,
@@ -373,7 +373,8 @@ function showRoom(room) {
         },
     });
     // The dice only roll for someone who pressed the button, not when a card brings back an old roll.
-    let asked = false;
+    // Holds which try was asked for, because a friend's new roll takes a moment to arrive.
+    let asked = 0;
     let ended = false;
     forget = room.subscribe(state => {
         if (!isHost && state.started && !state.ended) {
@@ -394,8 +395,9 @@ function showRoom(room) {
         const rolling = has('tiers');
         const fearing = has('phobias');
         const you = state.players.find(player => player.id === state.youId);
-        if (asked && rolling && you?.roll) playRoll(root, you);
-        if (!rolling || you?.roll) asked = false;
+        const landed = asked && rolling && you?.roll?.tries >= asked;
+        if (landed || !rolling) asked = 0;
+        if (landed) playRoll(root, you, rolls.onRoll);
         draw(seats, [state.players, state.youId, rolling, fearing, Boolean(state.card)], () => [
             ...state.players.map(player => seat(player, { youId: state.youId, onKick: isHost ? player => askKick(root, room, player) : null, rolls: rolling ? { ...rolls, hasCard: Boolean(state.card) } : null, onFear: fearing ? onFear : null, onPersona })),
             ...Array.from({ length: MAX_SEATS - state.players.length }, () => {
