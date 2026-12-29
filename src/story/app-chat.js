@@ -2,7 +2,9 @@
 import { useBooks } from '../lorebooks.js';
 import { storePicture } from '../painter.js';
 import { askAI, getCards, getCardText, getOpenCard, getOwnAPI, getPersona, getPersonaId, getStory, readCard } from '../host.js';
+import { isOn } from '../ideas.js';
 import { getSettings } from '../settings.js';
+import { liveStory, splitThoughts } from './thinking.js';
 
 const context = () => globalThis.SillyTavern.getContext();
 const events = () => context().eventTypes ?? context().event_types;
@@ -110,7 +112,25 @@ export function createAppChat() {
     const last = () => context().chat.at(-1);
     const openId = context().chatId;
 
-    async function run(action, from, onText) {
+    // Moves everything that is not the story into the thinking block the app has for each message.
+    async function hideThoughts() {
+        const message = last();
+        const { story, thought } = splitThoughts(message.mes);
+        if (story === message.mes) return;
+        const keep = extra => ({ ...extra, ...(thought ? { reasoning: [extra?.reasoning, thought].filter(Boolean).join('\n\n'), reasoning_type: extra?.reasoning_type ?? 'parsed' } : {}) });
+        message.mes = story;
+        message.extra = keep(message.extra);
+        delete message.extra.display_text;
+        const swipe = swipeOf(message);
+        if (message.swipes) message.swipes[swipe] = story;
+        const info = message.swipe_info?.[swipe];
+        if (info) info.extra = structuredClone(message.extra);
+        context().updateMessageBlock?.(context().chat.length - 1, message);
+        await context().saveChat();
+    }
+
+    async function run(action, from, onShow) {
+        const onText = text => onShow(isOn('thinking') ? liveStory(String(text ?? '')) : text);
         const { eventSource } = context();
         const restoreAPI = useOwnAPI();
         let restoreBooks = () => {};
@@ -125,6 +145,7 @@ export function createAppChat() {
         try {
             restoreBooks = useBooks(getOpenCard());
             await action();
+            if (isOn('thinking') && look() !== before && isReply(last())) await hideThoughts();
         } finally {
             eventSource.removeListener(events().STREAM_TOKEN_RECEIVED, onText);
             restoreAPI();
@@ -173,7 +194,10 @@ export function createAppChat() {
         apart: {
             ...keptAs(SPLIT, openId),
             // Some models put their thoughts in front of the reply.
-            ask: async prompt => (await askAI('story', prompt)).replace(/^\s*<think(ing)?>[\s\S]*?<\/think(ing)?>/i, ''),
+            ask: async prompt => {
+                const reply = await askAI('story', prompt);
+                return isOn('thinking') ? splitThoughts(reply).story : reply.replace(/^\s*<think(ing)?>[\s\S]*?<\/think(ing)?>/i, '');
+            },
             // The card with its lorebooks.
             world: () => readCard(getOpenCard()).then(({ card }) => card).catch(() => getCardText()),
         },

@@ -85,7 +85,7 @@ export const IDEAS = [
     },
     {
         id: 'tiers', group: 'Your character', name: 'Stat roll',
-        about: 'Everyone rolls the dice for each character card, from F- up to SS+, and very rarely Z. You get 3 spins for each card and the last one counts. Another card means new spins, and going back to a card brings back what you had. The roll changes how hard you hit, how much you can take, how well you heal and who listens to you.',
+        about: 'Everyone rolls the dice for each character card, from F- up to SS+, and very rarely Z. You get 3 spins for each card and the last one counts. Spins you have left can still be used during the story. Another card means new spins, and going back to a card brings back what you had. The roll changes how hard you hit, how much you can take, how well you heal and who listens to you.',
     },
     {
         id: 'titles', group: 'Your character', name: 'Titles',
@@ -230,6 +230,10 @@ export const IDEAS = [
     {
         id: 'ownvoice', group: 'Tools', name: 'Don\'t speak for me',
         about: 'A strict rule goes out last with every reply, also when you play alone: the AI may not write what a player says, does, thinks, feels or decides. It stops and waits when it is a player\'s turn to act.',
+    },
+    {
+        id: 'thinking', group: 'Tools', name: 'Keep thinking hidden',
+        about: 'For every AI model, old or new: it has to think inside the thinking tag, and only the roleplay reply is shown. Anything else it writes moves into the thinking block of the message in your app. Friends never see it.',
     },
 ];
 

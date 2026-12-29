@@ -6,6 +6,7 @@ import { pickFight } from '../combat/picker.js';
 import { describeResult } from '../combat/result.js';
 import { toggle } from '../controls.js';
 import { openInvite, requestRows } from '../door.js';
+import { openRoll, playRoll } from '../dice.js';
 import { button, dialog, el, icon, portrait } from '../dom.js';
 import { describeFate, rollFate } from '../fate.js';
 import { createGamesWindow, isYourMove } from '../games/games-ui.js';
@@ -19,6 +20,7 @@ import { endingsOf, findEntry } from './codex.js';
 import { createCodex } from './codex-ui.js';
 import { MAX_SEATS } from '../room.js';
 import { findPicture, onPicture } from '../pictures.js';
+import { triesLeft } from '../tiers.js';
 import { openIdeas } from '../tags.js';
 import { findLine } from '../wiki.js';
 import { createDossier, vital } from './dossier.js';
@@ -685,21 +687,40 @@ export function openStory({ key = '', title, avatar = '', players, youId, chat, 
     const splitButton = button('rr-button', 'fa-code-branch', 'Split up', splitView.open);
     const whisperButton = button('rr-button', 'fa-user-secret', 'Whisper', whisperView.open);
     const extrasButton = button('rr-button', 'fa-lightbulb', 'Extras', () => openIdeas(root, room.state.ideas));
+    // Spins that are left from the waiting room, or for someone who joined after it.
+    let asked = 0;
+    const yourSeat = () => room?.state.players.find(player => player.id === youId);
+    const spin = () => {
+        asked = (yourSeat()?.roll?.tries ?? 0) + 1;
+        room.roll();
+    };
+    const rerollButton = button('rr-button', 'fa-dice-d20', 'Reroll', () => openRoll(root, yourSeat(), spin));
+    rerollButton.hidden = true;
     const party = talk && (room || !solo()) ? createChat(root, { talk, players, youId }, { buttonClass: 'rr-button' }) : null;
     const place = el('p');
     // On phones everything but the chat waits behind one button. Wider screens show the menu as a part of the header.
-    const menu = el('div', 'rs-menu', stats, codexButton, worldButton, gamesButton, duelButton, skipButton, pastButton, splitButton, whisperButton, ...(remote ? [extrasButton] : []));
+    const menu = el('div', 'rs-menu', stats, codexButton, worldButton, gamesButton, duelButton, skipButton, pastButton, splitButton, whisperButton, rerollButton, ...(remote ? [extrasButton] : []));
     menu.id = 'reading_room_menu';
     const menuButton = button('rr-button rs-menu-button', 'fa-bars', 'Menu', () => openMenu(!isMenuOpen()));
     menuButton.append(el('b', 'rg-dot'));
     menuButton.setAttribute('aria-controls', menu.id);
-    const header = el('header', 'rs-header', icon('fa-book-open'), el('div', 'rs-title', el('h1', '', title), place), ...(party ? [party.toggle] : []), menuButton, menu);
+    const book = el('button', 'rs-book', icon('fa-book-open'), el('b', 'rg-dot'));
+    book.type = 'button';
+    function tuck(on) {
+        header.classList.toggle('rs-tucked', on);
+        book.setAttribute('aria-expanded', String(!on));
+        book.title = on ? 'Show the buttons' : 'Hide the buttons';
+        book.setAttribute('aria-label', book.title);
+    }
+    book.addEventListener('click', () => tuck(!header.classList.contains('rs-tucked')));
+    const header = el('header', 'rs-header', book, el('div', 'rs-title', el('h1', '', title), place), ...(party ? [party.toggle] : []), menuButton, menu);
     const isMenuOpen = () => header.classList.contains('rs-menu-open');
     function openMenu(on) {
         header.classList.toggle('rs-menu-open', on);
         menuButton.setAttribute('aria-expanded', String(on));
     }
     openMenu(false);
+    tuck(false);
     menu.addEventListener('click', event => { if (event.target.closest('button')) openMenu(false); });
     root.addEventListener('pointerdown', event => { if (!header.contains(event.target)) openMenu(false); });
     const fight = button('rr-button', 'fa-hand-fist', 'Fight', startFight);
@@ -736,6 +757,14 @@ export function openStory({ key = '', title, avatar = '', players, youId, chat, 
         if (party) party.toggle.hidden = solo();
         if (!room) return;
         extrasButton.hidden = !room.state.ideas?.length;
+        const you = yourSeat();
+        rerollButton.hidden = !you?.roll || !triesLeft(you.roll);
+        rerollButton.disabled = state.fighting;
+        rerollButton.title = you?.roll ? `Reroll your stats, ${triesLeft(you.roll)} left` : '';
+        if (asked && you?.roll?.tries >= asked) {
+            asked = 0;
+            playRoll(root, you, spin);
+        }
         const shape = JSON.stringify([room.state.requests.map(request => request.id), players.length >= MAX_SEATS]);
         if (shape === shownRequests) return;
         shownRequests = shape;

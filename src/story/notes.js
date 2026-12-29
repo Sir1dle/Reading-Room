@@ -13,6 +13,7 @@ import { skipNote } from './skip.js';
 import { driven, rollOf, SELF_NOTES } from './self.js';
 import { splitNote } from './split.js';
 import { summaryNote } from './summary.js';
+import { thinkingNote } from './thinking.js';
 import { describeTracker } from './tracker.js';
 import { whisperNote } from './whisper.js';
 import { WRAP_NOTES } from './wrap.js';
@@ -84,6 +85,7 @@ export const NOTES = [
     { id: 'skip', idea: 'skip', label: 'Time skip', about: 'How much time the group skipped, sent once with the next reply.', depth: 0, write: skipNote },
     { id: 'split', idea: 'split', label: 'Split party', about: 'That the two groups meet again, sent once with the next reply.', depth: 0, write: splitNote },
     { id: 'fight', label: 'Last fight', about: 'How a fight ended, sent once with the next reply.', depth: 0, write: fightNote },
+    { id: 'thinking', idea: 'thinking', label: 'Keep thinking hidden', about: 'Asks the AI to think only inside the thinking tag, and to mark where the reply begins.', depth: 0, write: thinkingNote },
     { id: 'yours', idea: 'ownvoice', label: 'Don\'t speak for me', about: 'The strict rule that the AI never speaks, acts or thinks for a player, sent last with every reply.', depth: 0, write: ownVoiceNote },
 ];
 

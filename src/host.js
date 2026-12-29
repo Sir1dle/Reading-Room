@@ -47,8 +47,13 @@ export async function setPersona(key) {
 
 export async function readPersonaKey() {
     if (!inApp()) return '';
-    personaCode ??= await import('/scripts/personas.js');
-    return personaCode.user_avatar;
+    try {
+        personaCode ??= await import('/scripts/personas.js');
+        return personaCode.user_avatar;
+    } catch {
+        // Another app may keep its personas elsewhere. The story still starts, with the persona that app picks.
+        return '';
+    }
 }
 
 // The app picks the persona of a chat a moment after opening it, which would replace this one. Saving it with the chat makes both agree.

@@ -14,6 +14,8 @@ const GOODBYE_MS = 800;
 const MAX_HELD = 200;
 export const MAX_SEATS = 5;
 export const MAX_SAY = 1000;
+// Goes up when friends need the new version to see everything.
+const VERSION = 2;
 
 function createCode() {
     const bytes = crypto.getRandomValues(new Uint8Array(8));
@@ -89,7 +91,7 @@ export function createRoom(persona) {
     showRolls();
 
     function roll(who) {
-        if (!who || !state.card || state.started || !isOn('tiers') || !triesLeft(rollOf(who))) return;
+        if (!who || !state.card || !isOn('tiers') || !triesLeft(rollOf(who))) return;
         note(`${who.name} rolled ${rollAgain(who.name, state.card.key).tier} tier.`);
         update();
     }
@@ -208,7 +210,7 @@ export function createRoom(persona) {
         if (message.type !== 'knock' || state.requests.some(item => item.id === link.id)) return;
         if (state.locked) return sendAway(link.id, 'The host has locked this room.');
         if (state.players.length >= MAX_SEATS) return sendAway(link.id, 'This room is full.');
-        state.requests.push({ id: link.id, ...readPersona(message) });
+        state.requests.push({ id: link.id, ...readPersona(message), isOld: !(message.version >= VERSION) });
         emit();
     }
 
@@ -262,6 +264,7 @@ export function createRoom(persona) {
             state.players.push({ ...request, status: 'idle', away: link.state().away });
             setFace(id, request.avatar);
             note(`${request.name} joined.`);
+            if (request.isOld) note(`${request.name} has an older version of The Reading Room, so buttons like Reroll can be missing for them until they update.`);
             link.send({ type: 'welcome', youId: id });
             update();
         },
@@ -436,6 +439,6 @@ export async function enterRoom(code, persona, { signal, onFound = () => {} }) {
         });
 
         onFound();
-        link.send({ type: 'knock', name: persona.name, avatar, description: persona.description });
+        link.send({ type: 'knock', version: VERSION, name: persona.name, avatar, description: persona.description });
     });
 }
