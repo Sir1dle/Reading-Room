@@ -14,6 +14,8 @@ const DEFAULTS = {
     fears: {},
     // Ids of the ideas that are switched on, and the chosen setting of those that have one. See ideas.js.
     ideas: { on: [], options: {} },
+    // Where the adaptive difficulty stands now.
+    adaptive: 'normal',
     // What the AI found out about each world, by character card.
     worlds: {},
     // Looks up pictures of known characters from games, shows and books.

@@ -180,7 +180,7 @@ export function openClassic(source) {
         const won = state.outcome === 'victory';
         state.closing = combat.closing();
         const growth = new Map((table?.ids() ?? [youId]).map(id => [id, won ? source.reward?.(state.beaten, id, state.style?.bonus) : '']));
-        const after = source.ended?.(state, narration);
+        const after = [source.ended?.(state, narration), source.adapt?.(state)].filter(Boolean).join(' ');
         const textFor = id => [describeEnd(state), ...state.closing.map(({ text }) => text), after, growth.get(id)].filter(Boolean).join(' ');
         const heading = state.duel ? 'The duel is over' : { victory: 'Victory', defeat: 'Defeat', escaped: 'You got away' }[state.outcome];
         endTheme();

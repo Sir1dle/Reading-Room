@@ -1,7 +1,7 @@
 // The tab with the extra ideas, each with its own switch.
 import { select, toggle } from './controls.js';
 import { button, el } from './dom.js';
-import { getOption, GROUPS, IDEAS, isOn, setIdea, setOption } from './ideas.js';
+import { getAdaptive, getOption, GROUPS, IDEAS, isAdaptive, isOn, setIdea, setOption, STEPS } from './ideas.js';
 import { getSettings, saveSettings } from './settings.js';
 import { explain } from './tags.js';
 import { refreshStoryNote } from './world.js';
@@ -32,7 +32,10 @@ export function ideasTab({ onIdeas = () => {} }) {
         if (!isOn(id)) return node;
         if (options) {
             const note = el('p', 'rr-hint');
-            const tell = () => { note.textContent = options.find(([option]) => option === getOption(id))[2]; };
+            const tell = () => {
+                const now = id === 'difficulty' && isAdaptive() ? ` The next fight is ${STEPS.find(([step]) => step === getAdaptive())[1]}.` : '';
+                note.textContent = options.find(([option]) => option === getOption(id))[2] + now;
+            };
             tell();
             node.append(select(`${name} setting`, getOption(id), options.map(([value, label]) => ({ value, label })), option => {
                 setOption(id, option);

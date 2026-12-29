@@ -1,11 +1,12 @@
 import { createTalk } from './chat.js';
 import { createTable, friendsFor } from './table.js';
 import { askAI, fullPicture, getCardText, getOpenCard, getPersona, getPersonaDescription, getStory } from '../host.js';
-import { getDifficulty } from '../ideas.js';
+import { getDifficulty, isAdaptive } from '../ideas.js';
 import { readMentioned } from '../lorebooks.js';
 import { noteCardKind, withPictures } from '../pictures.js';
 import { earnGrowth, fightLevels } from '../world.js';
 import { rollOf } from '../story/self.js';
+import { adapt } from './adaptive.js';
 import { chasePrompt, readChase } from './chase.js';
 import { isBeyond } from './levels.js';
 import { fightMods } from './mods.js';
@@ -92,6 +93,8 @@ export function chatFight({ id: mode, scan }, { records = () => '', book = [], t
         // A move that was used often enough, see signature.js. Null when the AI wrote nothing useful.
         evolve: async (unit, move, item) => readEvolution(await askAI('fight', evolvePrompt({ name: unit.name, description: players.find(({ id }) => id === unit.id)?.description }, move, item, source)), move.name),
         worldName: world?.name ?? '',
+        // Sets the difficulty of the next fight, see adaptive.js.
+        adapt: isAdaptive() ? adapt : null,
         reward: (beaten, id = youId, bonus = 0) => earnGrowth(people.find(player => player.id === id)?.name ?? players.find(player => player.id === id).name, beaten, start, bonus),
     };
 }

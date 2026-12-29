@@ -12,6 +12,7 @@ export const IDEAS = [
             ['normal', 'Normal', 'Fair near your level, but mistakes hurt.'],
             ['hard', 'Hard', 'Harder hits and faster, thicker attacks. The fallen only get up when someone heals them.'],
             ['extreme', 'Extreme', 'Near-perfect dodging and teamwork, or you lose.'],
+            ['adaptive', 'Adaptive', 'Moves between Normal, Hard and Extreme. An easy win makes the next fight harder, a loss makes it easier.'],
         ],
     },
     {
@@ -257,8 +258,18 @@ export function setOption(id, option) {
     saveSettings();
 }
 
+// The fixed difficulties, from easiest to hardest. "Adaptive" is always at one of them, see combat/adaptive.js.
+export const STEPS = find('difficulty').options.filter(([id]) => id !== 'adaptive');
+export const isAdaptive = () => isOn('difficulty') && getOption('difficulty') === 'adaptive';
+export const getAdaptive = () => (STEPS.find(([id]) => id === getSettings().adaptive) ?? STEPS[0])[0];
+
+export function setAdaptive(step) {
+    getSettings().adaptive = step;
+    saveSettings();
+}
+
 // Empty while difficulty is off.
-export const getDifficulty = () => (isOn('difficulty') ? getOption('difficulty') : '');
+export const getDifficulty = () => (isAdaptive() ? getAdaptive() : isOn('difficulty') ? getOption('difficulty') : '');
 
 // What friends are told about the ideas that are on.
 export const packIdeas = () => IDEAS.filter(({ id }) => isOn(id)).map(({ id, options }) => ({ id, option: options ? getOption(id) : '' }));

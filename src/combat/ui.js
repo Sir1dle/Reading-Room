@@ -325,7 +325,7 @@ export function openCombat(source) {
         const growth = new Map((table?.ids() ?? [youId]).map(id => [id, won ? source.reward?.(state.beaten, id, state.style?.bonus) : '']));
         const heading = { victory: 'You won!', defeat: 'Defeat', escaped: 'You got away' }[state.outcome];
         endTheme();
-        const after = source.ended?.(state, narration);
+        const after = [source.ended?.(state, narration), source.adapt?.(state)].filter(Boolean).join(' ');
         const textFor = id => [narration, describeEnd(state), ...state.closing.map(({ text }) => text), after, growth.get(id)].filter(Boolean).join(' ');
         const again = source.sample ? [button('rc-back', 'fa-rotate-left', 'Fight again', begin)] : [];
         screen.showCover(heading, textFor(youId), ...again, leave());
