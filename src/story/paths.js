@@ -8,12 +8,13 @@ export const OWN_WAY = 'own';
 export const pathsExtra = {
     id: 'paths',
     key: 'paths',
-    format: '"paths":[]',
-    rules: () => `"paths" are 2 to ${MAX_PATHS} clearly different things the players could do next as a group, each a short sentence of at most 15 words that starts with a verb. They must be possible right now, and none may be plainly the best. Do not tell what would come of them. Leave it empty when there is nothing to decide.`,
+    format: '"paths":{"serious":false,"options":[]}',
+    rules: () => `"paths" is for the rare moments that decide a lot for the whole group. "serious" is true only when what they do right now could cost a life, start or end a war or a fight, break or save an important bond, or change the story for good, and it cannot be undone. Talking, exploring, looking at things, waiting, travelling and everyday choices are never serious. Most replies are not serious: then "serious" is false and "options" stays empty. Otherwise "options" are 2 to ${MAX_PATHS} clearly different things the players could do next as a group, each a short sentence of at most 15 words that starts with a verb. They must be possible right now, and none may be plainly the best. Do not tell what would come of them.`,
     // They only fit the reply they were made for, so old ones are never kept.
     read(raw) {
         if (!isOn('paths')) return undefined;
-        const given = list(raw).map(item => text(item, 140)).filter(Boolean);
+        if (raw?.serious !== true) return [];
+        const given = list(raw.options).map(item => text(item, 140)).filter(Boolean);
         const paths = given.filter((item, index) => given.findIndex(other => other.toLowerCase() === item.toLowerCase()) === index).slice(0, MAX_PATHS);
         return paths.length > 1 ? paths : [];
     },

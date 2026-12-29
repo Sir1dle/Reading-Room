@@ -176,7 +176,7 @@ export const IDEAS = [
     },
     {
         id: 'paths', group: 'With friends', name: 'Group decisions',
-        about: 'After each reply everyone votes on where the story goes next, and the AI follows the choice. Needs the stats to be on.',
+        about: 'When something serious is at stake, everyone votes on what the group does, and the AI follows the choice. Each player can hide the vote. Needs the stats to be on.',
     },
     {
         id: 'votes', group: 'With friends', name: 'Voting on edits, swipes and deletes',
